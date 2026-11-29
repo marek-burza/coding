@@ -17,38 +17,54 @@ digraph architecture {
 		fontname=Helvetica,
 		fontsize=11
 	];
+	subgraph cluster_outside {
+		graph [label=Outside];
+		clients	[label=Clients];
+		external	[label="External apps"];
+	}
 	subgraph cluster_control {
 		graph [label="Control plane"];
-		api	[label="API service"];
+		subgraph cluster_queues {
+			graph [label=Queues];
+			trigger_queue	[label="Trigger queue"];
+			queue	[label="Task queue"];
+			results	[label="Result queue"];
+		}
+		subgraph cluster_execution {
+			graph [label="Execution plane"];
+			workers	[label=Workers];
+		}
 		orchestrator	[label="Orchestrator\n(stateless;\nowns timeouts and retries)"];
-		api -> orchestrator	[label="create run"];
+		trigger_queue -> orchestrator	[label=consume];
+		queue -> workers	[label=lease];
+		results -> orchestrator	[label=consume];
+		workers -> results	[label="step result"];
+		orchestrator -> queue	[label="enqueue step"];
 		definitions	[label="Definition store",
 			shape=cylinder];
-		api -> definitions	[label=publish];
 		orchestrator -> definitions	[label="read graph"];
-		events	[label="Run event log (Kafka)",
-			shape=cylinder];
-		orchestrator -> events	[dir=both,
-			label="append, replay, snapshot"];
 		runstore	[label="Run store (Postgres)",
 			shape=cylinder];
 		orchestrator -> runstore	[dir=both,
 			label="last_seq, snapshot"];
+		events	[label="Run event log (Kafka)",
+			shape=cylinder];
+		orchestrator -> events	[dir=both,
+			label="append, replay, snapshot"];
+		api	[label="API service"];
+		api -> orchestrator	[label="create run"];
+		api -> definitions	[label=publish];
+		rate	[label="Rate-limit state (Redis)",
+			shape=cylinder];
+		api -> rate	[dir=both,
+			label="GCRA check"];
+		triggers	[label="Trigger fleet\n(pollers, webhook gateway)"];
+		triggers -> trigger_queue	[label="run requests"];
+		triggers -> rate	[dir=both,
+			label="GCRA check"];
 	}
-	subgraph cluster_queues {
-		graph [label=Queues];
-		queue	[label="Task queue"];
-		results	[label="Result queue"];
-	}
-	subgraph cluster_execution {
-		graph [label="Execution plane"];
-		workers	[label=Workers];
-	}
-	orchestrator -> queue	[label="enqueue step"];
-	queue -> workers	[label=lease];
-	results -> orchestrator	[label=consume];
-	workers -> results	[label="step result"];
-	clients	[label=Clients];
 	clients -> api	[dir=both,
 		label="start (inputs), status"];
+	external -> triggers	[dir=both,
+		label="poll, webhooks"];
 }

@@ -41,8 +41,12 @@ Design a workflow execution engine that runs millions of automations daily.
 ## Data model
 
 - `workflow_definitions(id, version, graph, created_at)`: immutable; a run pins one version.
-- `runs(id, tenant_id, definition_id, definition_version, status, last_seq, snapshot, idempotency_key, request_hash, created_at, updated_at)`: `last_seq` is the sequence head, and `snapshot` is the run state as of `last_seq`. Both are updated in one transaction. `(tenant_id, idempotency_key)` is unique; `request_hash` is a hash of the request body, used to reject a reused key with a different body.
+- `runs(id, tenant_id, definition_id, definition_version, trigger_id, status, last_seq, snapshot, idempotency_key, request_hash, created_at, updated_at)`: `last_seq` is the sequence head, and `snapshot` is the run state as of `last_seq`. Both are updated in one transaction. `(tenant_id, idempotency_key)` is unique; `request_hash` is a hash of the request body, used to reject a reused key with a different body.
 - `outbox(run_id, seq, payload, published_at)`: an event is inserted here in the same transaction that moves `last_seq`. A relay publishes unpublished rows to the event log in `seq` order and sets `published_at`.
+- `triggers(id, tenant_id, definition_id, cursor, next_poll_at, last_poll_started_at, lease_token, lease_until)`: a poll claims a due trigger with `FOR UPDATE SKIP LOCKED` on `next_poll_at`. A webhook moves `next_poll_at` earlier, subject to the 12 s minimum gap.
+- `trigger_seen(trigger_id, dedup_key, seen_at)`: primary key `(trigger_id, dedup_key)`, purged under the retention policy.
+- Run request (trigger queue): `tenant_id, trigger_id, input`, written by the trigger fleet when a poll or webhook yields a new record.
+- Rate-limit state (Redis): one GCRA timestamp per tenant for run requests and one for webhook events. It is not durable: losing it resets the limits for the current window.
 - Run event log (Kafka topic, partitioned by `run_id`): each record has `(run_id, seq, type, payload, ts)`. `seq` is the event's position in its run, starting at 1 and incremented by one per event. The orchestrator moves `runs.last_seq` from `n` to `n+1` and inserts the event into `outbox` in one transaction; the relay publishes it from there. Replay reads the events after the snapshot's `seq` in order to rebuild run state. The `type` values are `RunCreated`, `StepScheduled`, `StepCompleted`, `StepFailed`, `StepTimeoutFired`, `RunCompleted`, `RunFailed`.
 - Task message (queue): `run_id, step_id, attempt, deadline`. The message carries no payload; workers read inputs from the event log (for large inputs, a reference to an object store).
 
@@ -56,6 +60,8 @@ Design a workflow execution engine that runs millions of automations daily.
 - **Run event log**: the durable record of every state transition.
 - **Task queue**: holds ready steps. Delivery is at least once (a visibility timeout with worker heartbeats handles crash recovery). Messages that repeatedly crash workers go to a dead-letter queue. During an outage, the orchestrator retries the enqueue with backoff; steps stay scheduled, and reconciliation re-enqueues them if the instance dies first.
 - **Result queue**: holds step results until an orchestrator instance consumes them, so workers are not blocked when orchestrators are down.
+- **Trigger fleet**: pollers and a webhook gateway. Reads external apps, writes run requests, and holds each trigger's cursor.
+- **Trigger queue**: holds run requests until an orchestrator instance consumes them.
 - **Workers**: execute steps, publish results to the result queue.
 
 ## Deep dives
@@ -78,6 +84,16 @@ If the enqueue fails after a successful append, the `StepScheduled` event has no
 
 Failover needs no takeover step. The next event for a run is handled by whichever instance receives it. The platform's health checks replace a crashed instance. Correctness rests on the sequence check: a partitioned instance that keeps running fails its appends.
 
+### Triggers
+
+- The trigger fleet has two parts: pollers, which read external apps on a schedule, and a webhook gateway, which receives pushed events. Both write run requests to the trigger queue, which the orchestrator consumes to create runs.
+- Each trigger stores a cursor (for example the last `updated_at` seen) and a set of dedup keys. A polled record whose key is already seen is skipped, so a repeated poll creates no duplicate runs.
+- A webhook is a signal, not the payload. It moves the trigger's `next_poll_at` earlier, but never before `last_poll_started_at` plus 12 s. A burst of webhooks therefore merges into a few polls, and the last poll runs after the last webhook.
+- Every trigger also polls on a 12-hour safety schedule, which covers lost webhooks.
+- A poll claims its trigger with a lease token. The cursor is written only if the token still matches, so a stalled poller cannot overwrite a newer cursor.
+- After more than `max_empty_polls` consecutive empty polls, a trigger pauses polling for `empty_poll_pause`. The threshold shrinks over time to a floor, and resets when a run is created.
+- Runs of one trigger execute one at a time by default. A run that arrives while another run of the same trigger is active is created as `queued`. When a run reaches a terminal state, the orchestrator locks the trigger row (`FOR UPDATE`), promotes the oldest `queued` run to active, and releases the lock, so only one run is promoted at a time. The limit can be raised per trigger.
+
 ### Retries and timers
 
 - Retries apply per step, not per run. Tasks are expected to be idempotent.
@@ -85,6 +101,15 @@ Failover needs no takeover step. The next event for a run is handled by whicheve
 - When attempts are exhausted, the orchestrator records `StepFailed` and fails the run.
 - Retry delays and timers use the task queue's delayed messages, so no separate timer mechanism is needed. A delay is capped at the queue's maximum (15 min on SQS); a longer wait re-arms itself by re-enqueuing with the remaining time.
 - A step timeout is a timer that records `StepTimeoutFired`. A timer that fires twice is harmless: the sequence check rejects the event if the run has moved on.
+
+### Tenant limits and backpressure
+
+- Each tenant has a generic cell rate algorithm (GCRA) rate limit on run requests and on webhook events: 20 per second steady, with a burst of 9,000. Requests above the limit get `429`.
+- GCRA keeps one timestamp per tenant, the earliest time its next request conforms. An allowed request moves that timestamp forward by the emission interval (one second divided by the rate). A request is rejected when the timestamp would run more than the burst allowance ahead of the current time. The result behaves like a leaky bucket, but stores one value instead of a counter, and the state lives in Redis.
+- Each tenant has a limit on pending items per queue. The bound is a count of items, not bytes, and it is set per tenant. For example, a tenant may have 10,000 pending task messages and 20,000 pending run requests. An item is pending from the moment it is enqueued until a consumer takes it. The task-message count is taken from the run store, where unstarted steps are recorded, and the run-request count is taken from the trigger queue. A tenant at its bound gets `429` on new runs, and its trigger pollers pause. Other tenants are not affected, because each tenant is counted separately.
+- Active runs per tenant are capped, as described in the API service.
+- Worker-level fairness across tenants is not enforced. The per-tenant bounds limit how much of the shared pool one tenant can take.
+- Empty-poll throttling is backpressure from the source: after more than `max_empty_polls` consecutive empty polls, a trigger pauses polling for `empty_poll_pause`, so the source is not polled when it has nothing new.
 
 ## Trade-offs
 
@@ -99,6 +124,8 @@ Failover needs no takeover step. The next event for a run is handled by whicheve
 - **Sequence check store: Postgres.** The run row holds `last_seq`, and the sequence check is a conditional update on it.
 - **Publishing: transactional outbox.** The event is written to `outbox` in the same transaction as `last_seq`, and a relay publishes it to the log. A failed publish is retried from the outbox, so a head that is ahead of the log cannot persist.
 - **Snapshot storage: a column on the run row.** The snapshot is written in the same transaction as `last_seq`, so the two cannot disagree.
+- **Serial execution per trigger by default.** Ordering is enforced in the run store by admission as `queued` and promotion under a row lock. A slow run delays later runs of the same trigger. Concurrency can be raised per trigger.
+- **Bounded per-tenant queues and quotas over worker-level fairness.** A tenant can use its full share of workers but cannot exceed its bounds.
 
 ## Observability
 
@@ -116,3 +143,6 @@ Failover needs no takeover step. The next event for a run is handled by whicheve
 - Restrict who can publish definitions: a role separate from running workflows. A definition chooses which tasks run and with what inputs, so publishing is effectively code execution.
 - Encrypt in transit and at rest: TLS between services and to the stores, and encryption at rest for Kafka, Postgres and any object store. Run inputs and results can contain customer data.
 - Set one retention policy for payloads: log and snapshot retention is the same open question as idempotency-key expiry. Retention limits how long sensitive data stays in the system.
+- Sandbox task code: tenant-supplied code runs in isolated containers with memory and time limits, separate from the trusted steps run by the workers.
+- On-prem agent: a service in the customer's network opens an outbound, mutually authenticated tunnel to the cloud. No inbound port is opened.
+- Edge gateway: a data-plane component in the customer's network handles that customer's API traffic, while the cloud keeps configuration and policy. The two connect over an outbound, encrypted channel.
