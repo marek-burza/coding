@@ -1,0 +1,29 @@
+digraph append_loop {
+	graph [fontname=Helvetica,
+		fontsize=11,
+		nodesep=0.35,
+		rankdir=LR,
+		ranksep=0.6,
+		style=rounded
+	];
+	node [fontname=Helvetica,
+		fontsize=11,
+		label="\N",
+		shape=box,
+		style=rounded
+	];
+	edge [arrowsize=0.7,
+		fontname=Helvetica,
+		fontsize=11
+	];
+	event	[label="New event for a run"];
+	load	[label="Load latest snapshot\nand later events"];
+	event -> load;
+	apply	[label="Apply event\n(compute next state)"];
+	load -> apply;
+	append	[label="Move last_seq to n+1 and\nwrite outbox row"];
+	apply -> append;
+	append -> load	[label="seq conflict"];
+	enqueue	[label="Enqueue ready steps"];
+	append -> enqueue	[label=accepted];
+}

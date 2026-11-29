@@ -1,0 +1,54 @@
+digraph architecture {
+	graph [color=gray40,
+		fontname=Helvetica,
+		fontsize=11,
+		nodesep=0.35,
+		rankdir=LR,
+		ranksep=0.7,
+		style=rounded
+	];
+	node [fontname=Helvetica,
+		fontsize=11,
+		label="\N",
+		shape=box,
+		style=rounded
+	];
+	edge [arrowsize=0.7,
+		fontname=Helvetica,
+		fontsize=11
+	];
+	subgraph cluster_control {
+		graph [label="Control plane"];
+		api	[label="API service"];
+		orchestrator	[label="Orchestrator\n(stateless;\nowns timeouts and retries)"];
+		api -> orchestrator	[label="create run"];
+		definitions	[label="Definition store",
+			shape=cylinder];
+		api -> definitions	[label=publish];
+		orchestrator -> definitions	[label="read graph"];
+		events	[label="Run event log (Kafka)",
+			shape=cylinder];
+		orchestrator -> events	[dir=both,
+			label="append, replay, snapshot"];
+		runstore	[label="Run store (Postgres)",
+			shape=cylinder];
+		orchestrator -> runstore	[dir=both,
+			label="last_seq, snapshot"];
+	}
+	subgraph cluster_queues {
+		graph [label=Queues];
+		queue	[label="Task queue"];
+		results	[label="Result queue"];
+	}
+	subgraph cluster_execution {
+		graph [label="Execution plane"];
+		workers	[label=Workers];
+	}
+	orchestrator -> queue	[label="enqueue step"];
+	queue -> workers	[label=lease];
+	results -> orchestrator	[label=consume];
+	workers -> results	[label="step result"];
+	clients	[label=Clients];
+	clients -> api	[dir=both,
+		label="start (inputs), status"];
+}
