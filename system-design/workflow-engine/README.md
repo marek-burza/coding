@@ -41,10 +41,9 @@ Design a workflow execution engine that runs millions of automations daily.
 ## Data model
 
 - `workflow_definitions(id, version, graph, created_at)`: immutable; a run pins one version.
-- `runs(id, tenant_id, definition_id, definition_version, status, last_seq, snapshot, created_at, updated_at)`: `last_seq` is the sequence head, and `snapshot` is the run state as of `last_seq`. Both are updated in one transaction.
+- `runs(id, tenant_id, definition_id, definition_version, status, last_seq, snapshot, idempotency_key, request_hash, created_at, updated_at)`: `last_seq` is the sequence head, and `snapshot` is the run state as of `last_seq`. Both are updated in one transaction. `(tenant_id, idempotency_key)` is unique; `request_hash` is a hash of the request body, used to reject a reused key with a different body.
 - `outbox(run_id, seq, payload, published_at)`: an event is inserted here in the same transaction that moves `last_seq`. A relay publishes unpublished rows to the event log in `seq` order and sets `published_at`.
 - Run event log (Kafka topic, partitioned by `run_id`): each record has `(run_id, seq, type, payload, ts)`. `seq` is the event's position in its run, starting at 1 and incremented by one per event. The orchestrator moves `runs.last_seq` from `n` to `n+1` and inserts the event into `outbox` in one transaction; the relay publishes it from there. Replay reads the events after the snapshot's `seq` in order to rebuild run state. The `type` values are `RunCreated`, `StepScheduled`, `StepCompleted`, `StepFailed`, `StepTimeoutFired`, `RunCompleted`, `RunFailed`.
-- `idempotency_keys(tenant_id, key, run_id, request_hash, created_at)`: primary key `(tenant_id, key)`. `request_hash` is a hash of the request body, used to reject a reused key with a different body. Question: what retention policy should enforce expiry of rows (for example a scheduled purge job, or a TTL on the store)?
 - Task message (queue): `run_id, step_id, attempt, deadline`. The message carries no payload; workers read inputs from the event log (for large inputs, a reference to an object store).
 
 ## High-level design
@@ -55,7 +54,7 @@ Design a workflow execution engine that runs millions of automations daily.
 - **Definition store**: holds immutable workflow versions.
 - **Orchestrator**: stateless. It advances runs by replaying a run's events, deciding which steps are ready, and appending new events. Any instance can handle any event, so it scales by adding instances, and a failed instance is replaced by the platform with no takeover step. Routing by `run_id` (consistent hashing) can be added later as a cache optimisation if database reads become a bottleneck. During a run store outage it stops advancing runs; results wait on the result queue and are acknowledged only after their transaction commits.
 - **Run event log**: the durable record of every state transition.
-- **Task queue**: holds ready steps. Delivery is at least once (a visibility timeout with worker heartbeats handles crash recovery). During an outage, the orchestrator retries the enqueue with backoff; steps stay scheduled, and reconciliation re-enqueues them if the instance dies first.
+- **Task queue**: holds ready steps. Delivery is at least once (a visibility timeout with worker heartbeats handles crash recovery). Messages that repeatedly crash workers go to a dead-letter queue. During an outage, the orchestrator retries the enqueue with backoff; steps stay scheduled, and reconciliation re-enqueues them if the instance dies first.
 - **Result queue**: holds step results until an orchestrator instance consumes them, so workers are not blocked when orchestrators are down.
 - **Workers**: execute steps, publish results to the result queue.
 
@@ -79,22 +78,13 @@ If the enqueue fails after a successful append, the `StepScheduled` event has no
 
 Failover needs no takeover step. The next event for a run is handled by whichever instance receives it. The platform's health checks replace a crashed instance. Correctness rests on the sequence check: a partitioned instance that keeps running fails its appends.
 
-### Retries
+### Retries and timers
 
-- Retries apply per step, not per run. Tasks are expected to be idempotent; runs are not retried as a whole.
-- A failed step is retried up to a fixed maximum number of attempts, set per step type with a default.
-- Retry delay is exponential with full jitter: a random value between 0 and `min(cap, base × 2^attempt)`, with a base of 2 s and a cap of 5 min.
-- The orchestrator enqueues the retry with that delay on the task queue, so no timer is needed. The cap must stay within the queue's maximum delay (15 min on SQS).
+- Retries apply per step, not per run. Tasks are expected to be idempotent.
+- A failed step is retried up to a fixed maximum number of attempts, set per step type with a default. Delay is exponential with full jitter: a random value between 0 and `min(cap, base × 2^attempt)`, with a base of 2 s and a cap of 5 min.
 - When attempts are exhausted, the orchestrator records `StepFailed` and fails the run.
-- The dead-letter queue catches only messages that repeatedly crash workers, not failed steps.
-
-### Timers and scheduling
-
-- A timer is a message on the task queue with a due time, the run ID and the step ID.
-- A receiver before the due time re-enqueues the message with the remaining time, capped at the queue's maximum delay (15 min on SQS).
-- When the timer is due, the receiver records its event (`StepTimeoutFired` for a step timeout), and the orchestrator acts on it.
-- A timer that fires twice is harmless: the sequence check rejects the event if the run has moved on from the state the timer was set in.
-- Retry delays use the same queue delay, so no separate timer mechanism is needed for them.
+- Retry delays and timers use the task queue's delayed messages, so no separate timer mechanism is needed. A delay is capped at the queue's maximum (15 min on SQS); a longer wait re-arms itself by re-enqueuing with the remaining time.
+- A step timeout is a timer that records `StepTimeoutFired`. A timer that fires twice is harmless: the sequence check rejects the event if the run has moved on.
 
 ## Trade-offs
 
