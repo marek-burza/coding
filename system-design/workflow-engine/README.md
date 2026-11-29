@@ -4,6 +4,17 @@
 
 Design a workflow execution engine that runs millions of automations daily.
 
+## Clarifying questions (ask, then assume)
+
+- What starts a workflow: a user, a schedule, or an event in an external app? (assume all three)
+- What is a workflow: how many steps, and with branching or parallel paths? (assume about 10 steps, with conditions and branching, no parallel paths)
+- Are steps quick, or can a run wait for a long time? (assume steps take seconds, and runs can wait on timers)
+- How quickly must a run start after its trigger? (assume within seconds)
+- Must each step run exactly once, or is at least once acceptable? (assume at least once, with idempotent tasks)
+- How many runs per day, and what peak? (assume 5 million per day, 10x peak)
+- Who writes the task code: the platform or the tenants? (assume both, with tenant code sandboxed)
+- Must runs of one trigger keep their order? (assume yes, one at a time by default)
+
 ## Requirements
 
 ### Functional
@@ -49,7 +60,7 @@ Design a workflow execution engine that runs millions of automations daily.
 - `triggers(id, tenant_id, definition_id, cursor, next_poll_at, last_poll_started_at, lease_token, lease_until)`: a poll claims a due trigger with `FOR UPDATE SKIP LOCKED` on `next_poll_at`. A webhook moves `next_poll_at` earlier, subject to the 12 s minimum gap.
 - `trigger_seen(trigger_id, dedup_key, seen_at)`: primary key `(trigger_id, dedup_key)`, purged under the retention policy.
 - Run request (trigger queue): `tenant_id, trigger_id, input`, written by the trigger fleet when a poll or webhook yields a new record.
-- Rate-limit state (Redis): one GCRA timestamp per tenant for run requests and one for webhook events. It is not durable: losing it resets the limits for the current window.
+- Rate-limit state (Redis): one generic cell rate algorithm (GCRA) timestamp per tenant for run requests and one for webhook events. It is not durable: losing it resets the limits for the current window.
 - Run event log (Kafka topic, partitioned by `run_id`): each record has `(run_id, seq, type, payload, ts)`. `seq` is the
   event's position in its run, starting at 1 and incremented by one per event. The orchestrator moves `runs.last_seq`
   from `n` to `n+1` and inserts the event into `outbox` in one transaction; the relay publishes it from there. Replay
@@ -77,9 +88,6 @@ Design a workflow execution engine that runs millions of automations daily.
 
 ## Deep dives
 
-To be filled in one topic at a time. Each topic gets its diagram only where the flow is not clear from the overview.
-
-
 ### Durable execution
 
 Every event for a run goes through the same loop:
@@ -97,11 +105,17 @@ Failover needs no takeover step. The next event for a run is handled by whicheve
 
 ### Triggers
 
+**Poll cycle**
+
 ![Trigger poll cycle](03-trigger-poll-cycle.png)
+
+**Serial execution per trigger**
 
 ![Serial execution per trigger](04-serial-execution.png)
 
 ### Retries and timers
+
+**Retries, delays and timeouts**
 
 ![Retries and timers](05-retries-and-timers.png)
 
@@ -146,7 +160,7 @@ Failover needs no takeover step. The next event for a run is handled by whicheve
 - Step failure and exhausted-retry rate, per step type: shows which steps fail, and whether retries hide it.
 - Start latency (p95 from `RunCreated` to the first `StepScheduled`): tests the latency requirement.
 
-## Security
+## Security & Sensitive Data Handling
 
 - Authenticate every API call against a tenant: a token issued per tenant or principal, checked on every request. The tenant identity drives isolation and the run-creation limits.
 - Scope every run read to its tenant: every query filters on `tenant_id`, and a run belonging to another tenant returns `404`. Run IDs are server-generated and could be guessed, so this check is the only barrier to cross-tenant reads.

@@ -30,6 +30,8 @@ digraph retries_and_timers {
 	receiver -> timeout	[label="timer due"];
 	fail	[label="Step attempt fails\n(retried per step, never per run)"];
 	worker -> fail	[label=failure];
+	completed	[label="Record StepCompleted\n(via the result queue)"];
+	worker -> completed	[label=success];
 	backoff	[label="Delay = random(0, min(cap, base × 2^attempt))\nbase 2 s, cap 5 min"];
 	fail -> backoff	[label="attempts left\n(max per step type, with default)"];
 	exhausted	[label="Record StepFailed\nand fail the run"];
