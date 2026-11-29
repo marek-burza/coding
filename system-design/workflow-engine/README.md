@@ -41,13 +41,20 @@ Design a workflow execution engine that runs millions of automations daily.
 ## Data model
 
 - `workflow_definitions(id, version, graph, created_at)`: immutable; a run pins one version.
-- `runs(id, tenant_id, definition_id, definition_version, trigger_id, status, last_seq, snapshot, idempotency_key, request_hash, created_at, updated_at)`: `last_seq` is the sequence head, and `snapshot` is the run state as of `last_seq`. Both are updated in one transaction. `(tenant_id, idempotency_key)` is unique; `request_hash` is a hash of the request body, used to reject a reused key with a different body.
+- `runs(id, tenant_id, definition_id, definition_version, trigger_id, status, last_seq, snapshot, idempotency_key, request_hash, created_at, updated_at)`:
+  `last_seq` is the sequence head, and `snapshot` is the run state as of `last_seq`. Both are updated in one
+  transaction. `(tenant_id, idempotency_key)` is unique; `request_hash` is a hash of the request body, used to reject a
+  reused key with a different body.
 - `outbox(run_id, seq, payload, published_at)`: an event is inserted here in the same transaction that moves `last_seq`. A relay publishes unpublished rows to the event log in `seq` order and sets `published_at`.
 - `triggers(id, tenant_id, definition_id, cursor, next_poll_at, last_poll_started_at, lease_token, lease_until)`: a poll claims a due trigger with `FOR UPDATE SKIP LOCKED` on `next_poll_at`. A webhook moves `next_poll_at` earlier, subject to the 12 s minimum gap.
 - `trigger_seen(trigger_id, dedup_key, seen_at)`: primary key `(trigger_id, dedup_key)`, purged under the retention policy.
 - Run request (trigger queue): `tenant_id, trigger_id, input`, written by the trigger fleet when a poll or webhook yields a new record.
 - Rate-limit state (Redis): one GCRA timestamp per tenant for run requests and one for webhook events. It is not durable: losing it resets the limits for the current window.
-- Run event log (Kafka topic, partitioned by `run_id`): each record has `(run_id, seq, type, payload, ts)`. `seq` is the event's position in its run, starting at 1 and incremented by one per event. The orchestrator moves `runs.last_seq` from `n` to `n+1` and inserts the event into `outbox` in one transaction; the relay publishes it from there. Replay reads the events after the snapshot's `seq` in order to rebuild run state. The `type` values are `RunCreated`, `StepScheduled`, `StepCompleted`, `StepFailed`, `StepTimeoutFired`, `RunCompleted`, `RunFailed`.
+- Run event log (Kafka topic, partitioned by `run_id`): each record has `(run_id, seq, type, payload, ts)`. `seq` is the
+  event's position in its run, starting at 1 and incremented by one per event. The orchestrator moves `runs.last_seq`
+  from `n` to `n+1` and inserts the event into `outbox` in one transaction; the relay publishes it from there. Replay
+  reads the events after the snapshot's `seq` in order to rebuild run state. The `type` values are `RunCreated`,
+  `StepScheduled`, `StepCompleted`, `StepFailed`, `StepTimeoutFired`, `RunCompleted`, `RunFailed`.
 - Task message (queue): `run_id, step_id, attempt, deadline`. The message carries no payload; workers read inputs from the event log (for large inputs, a reference to an object store).
 
 ## High-level design
@@ -56,7 +63,11 @@ Design a workflow execution engine that runs millions of automations daily.
 
 - **API service**: validates requests, publishes definitions, creates runs. It enforces a per-tenant limit on run creation rate and on active runs, and returns `429` when a limit is exceeded.
 - **Definition store**: holds immutable workflow versions.
-- **Orchestrator**: stateless. It advances runs by replaying a run's events, deciding which steps are ready, and appending new events. Any instance can handle any event, so it scales by adding instances, and a failed instance is replaced by the platform with no takeover step. Routing by `run_id` (consistent hashing) can be added later as a cache optimisation if database reads become a bottleneck. During a run store outage it stops advancing runs; results wait on the result queue and are acknowledged only after their transaction commits.
+- **Orchestrator**: stateless. It advances runs by replaying a run's events, deciding which steps are ready, and
+  appending new events. Any instance can handle any event, so it scales by adding instances, and a failed instance is
+  replaced by the platform with no takeover step. Routing by `run_id` (consistent hashing) can be added later as a cache
+  optimisation if database reads become a bottleneck. During a run store outage it stops advancing runs; results wait on
+  the result queue and are acknowledged only after their transaction commits.
 - **Run event log**: the durable record of every state transition.
 - **Task queue**: holds ready steps. Delivery is at least once (a visibility timeout with worker heartbeats handles crash recovery). Messages that repeatedly crash workers go to a dead-letter queue. During an outage, the orchestrator retries the enqueue with backoff; steps stay scheduled, and reconciliation re-enqueues them if the instance dies first.
 - **Result queue**: holds step results until an orchestrator instance consumes them, so workers are not blocked when orchestrators are down.
@@ -105,8 +116,16 @@ Failover needs no takeover step. The next event for a run is handled by whicheve
 ### Tenant limits and backpressure
 
 - Each tenant has a generic cell rate algorithm (GCRA) rate limit on run requests and on webhook events: 20 per second steady, with a burst of 9,000. Requests above the limit get `429`.
-- GCRA keeps one timestamp per tenant, the earliest time its next request conforms. An allowed request moves that timestamp forward by the emission interval (one second divided by the rate). A request is rejected when the timestamp would run more than the burst allowance ahead of the current time. The result behaves like a leaky bucket, but stores one value instead of a counter, and the state lives in Redis.
-- Each tenant has a limit on pending items per queue. The bound is a count of items, not bytes, and it is set per tenant. For example, a tenant may have 10,000 pending task messages and 20,000 pending run requests. An item is pending from the moment it is enqueued until a consumer takes it. The task-message count is taken from the run store, where unstarted steps are recorded, and the run-request count is taken from the trigger queue. A tenant at its bound gets `429` on new runs, and its trigger pollers pause. Other tenants are not affected, because each tenant is counted separately.
+- GCRA keeps one timestamp per tenant, the earliest time its next request conforms. An allowed request moves that
+  timestamp forward by the emission interval (one second divided by the rate). A request is rejected when the timestamp
+  would run more than the burst allowance ahead of the current time. The result behaves like a leaky bucket, but stores
+  one value instead of a counter, and the state lives in Redis.
+- Each tenant has a limit on pending items per queue. The bound is a count of items, not bytes, and it is set per
+  tenant. For example, a tenant may have 10,000 pending task messages and 20,000 pending run requests. An item is
+  pending from the moment it is enqueued until a consumer takes it. The task-message count is taken from the run store,
+  where unstarted steps are recorded, and the run-request count is taken from the trigger queue. A tenant at its bound
+  gets `429` on new runs, and its trigger pollers pause. Other tenants are not affected, because each tenant is counted
+  separately.
 - Active runs per tenant are capped, as described in the API service.
 - Worker-level fairness across tenants is not enforced. The per-tenant bounds limit how much of the shared pool one tenant can take.
 - Empty-poll throttling is backpressure from the source: after more than `max_empty_polls` consecutive empty polls, a trigger pauses polling for `empty_poll_pause`, so the source is not polled when it has nothing new.

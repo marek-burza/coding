@@ -19,7 +19,8 @@ jobs:
       - name: Dependabot PR - Approve and Auto-merge
         # Uncomment to restrict dependabot auto-merge to just GitHub Actions
         # if: steps.metadata.outputs.package-ecosystem == 'github_actions'
-        # Note Go to Settings → General → Pull Requests and check "Allow auto-merge"
+        # Note Go to Settings → General → Pull Requests and check
+        # "Allow auto-merge"
         run: |
           gh pr review "$PR_URL" --approve
           gh pr merge "$PR_URL" --auto --squash --delete-branch
