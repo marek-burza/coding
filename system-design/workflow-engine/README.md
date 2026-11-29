@@ -97,21 +97,13 @@ Failover needs no takeover step. The next event for a run is handled by whicheve
 
 ### Triggers
 
-- The trigger fleet has two parts: pollers, which read external apps on a schedule, and a webhook gateway, which receives pushed events. Both write run requests to the trigger queue, which the orchestrator consumes to create runs.
-- Each trigger stores a cursor (for example the last `updated_at` seen) and a set of dedup keys. A polled record whose key is already seen is skipped, so a repeated poll creates no duplicate runs.
-- A webhook is a signal, not the payload. It moves the trigger's `next_poll_at` earlier, but never before `last_poll_started_at` plus 12 s. A burst of webhooks therefore merges into a few polls, and the last poll runs after the last webhook.
-- Every trigger also polls on a 12-hour safety schedule, which covers lost webhooks.
-- A poll claims its trigger with a lease token. The cursor is written only if the token still matches, so a stalled poller cannot overwrite a newer cursor.
-- After more than `max_empty_polls` consecutive empty polls, a trigger pauses polling for `empty_poll_pause`. The threshold shrinks over time to a floor, and resets when a run is created.
-- Runs of one trigger execute one at a time by default. A run that arrives while another run of the same trigger is active is created as `queued`. When a run reaches a terminal state, the orchestrator locks the trigger row (`FOR UPDATE`), promotes the oldest `queued` run to active, and releases the lock, so only one run is promoted at a time. The limit can be raised per trigger.
+![Trigger poll cycle](03-trigger-poll-cycle.png)
+
+![Serial execution per trigger](04-serial-execution.png)
 
 ### Retries and timers
 
-- Retries apply per step, not per run. Tasks are expected to be idempotent.
-- A failed step is retried up to a fixed maximum number of attempts, set per step type with a default. Delay is exponential with full jitter: a random value between 0 and `min(cap, base × 2^attempt)`, with a base of 2 s and a cap of 5 min.
-- When attempts are exhausted, the orchestrator records `StepFailed` and fails the run.
-- Retry delays and timers use the task queue's delayed messages, so no separate timer mechanism is needed. A delay is capped at the queue's maximum (15 min on SQS); a longer wait re-arms itself by re-enqueuing with the remaining time.
-- A step timeout is a timer that records `StepTimeoutFired`. A timer that fires twice is harmless: the sequence check rejects the event if the run has moved on.
+![Retries and timers](05-retries-and-timers.png)
 
 ### Tenant limits and backpressure
 

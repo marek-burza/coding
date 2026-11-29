@@ -1,0 +1,43 @@
+digraph trigger_poll_cycle {
+	graph [color=gray40,
+		fontname=Helvetica,
+		fontsize=11,
+		nodesep=0.35,
+		rankdir=LR,
+		ranksep=0.6,
+		style=rounded
+	];
+	node [fontname=Helvetica,
+		fontsize=11,
+		label="\N",
+		shape=box,
+		style=rounded
+	];
+	edge [arrowsize=0.7,
+		fontname=Helvetica,
+		fontsize=11
+	];
+	subgraph cluster_fleet {
+		graph [label="Trigger fleet"];
+		gateway	[label="Webhook gateway"];
+		poller	[label=Poller];
+		dedup	[label="Skip records whose dedup key\nis already in trigger_seen"];
+		poller -> dedup	[label=records];
+		pause	[label="Pause polling for empty_poll_pause\n(threshold shrinks to a floor;\nresets when a run is created)"];
+		poller -> pause	[label="more than max_empty_polls\nconsecutive empty polls"];
+	}
+	triggers	[label="triggers row\n(cursor, next_poll_at, lease token)",
+		shape=cylinder];
+	gateway -> triggers	[label="move next_poll_at earlier,\nnot before last_poll_started_at + 12 s"];
+	poller -> triggers	[dir=both,
+		label="claim due trigger: new lease token,\nnext_poll_at = now + 12 h (safety poll);\nwrite cursor only if lease token still matches"];
+	trigger_queue	[label="Trigger queue"];
+	dedup -> trigger_queue	[label="run requests"];
+	pause -> triggers	[label="next_poll_at = now + empty_poll_pause"];
+	orchestrator	[label=Orchestrator];
+	trigger_queue -> orchestrator	[label="create runs"];
+	external	[label="External apps"];
+	external -> gateway	[label="webhook (signal only)"];
+	external -> poller	[dir=both,
+		label="poll since cursor"];
+}

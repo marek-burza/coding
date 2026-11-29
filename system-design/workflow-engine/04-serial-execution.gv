@@ -1,0 +1,30 @@
+digraph serial_execution {
+	graph [fontname=Helvetica,
+		fontsize=11,
+		nodesep=0.35,
+		rankdir=LR,
+		ranksep=0.6,
+		style=rounded
+	];
+	node [fontname=Helvetica,
+		fontsize=11,
+		label="\N",
+		shape=box,
+		style=rounded
+	];
+	edge [arrowsize=0.7,
+		fontname=Helvetica,
+		fontsize=11
+	];
+	request	[label="Run request\nfor a trigger"];
+	queued	[label="Run created\nas queued"];
+	request -> queued	[label="trigger at\nits limit"];
+	active	[label="Run active"];
+	request -> active	[label="trigger below its limit\n(1 by default,\nraisable per trigger)"];
+	promote	[label="Orchestrator locks\nthe trigger row\n(FOR UPDATE),\npromotes the oldest\nqueued run,\nreleases the lock"];
+	queued -> promote	[label="oldest\nfirst"];
+	terminal	[label="Run terminal\n(RunCompleted\nor RunFailed)"];
+	active -> terminal;
+	promote -> active	[label="one run\nat a time"];
+	terminal -> promote;
+}

@@ -1,0 +1,40 @@
+digraph retries_and_timers {
+	graph [color=gray40,
+		fontname=Helvetica,
+		fontsize=11,
+		nodesep=0.35,
+		rankdir=TB,
+		ranksep=0.6,
+		style=rounded
+	];
+	node [fontname=Helvetica,
+		fontsize=11,
+		label="\N",
+		shape=box,
+		style=rounded
+	];
+	edge [arrowsize=0.7,
+		fontname=Helvetica,
+		fontsize=11
+	];
+	subgraph cluster_queue {
+		graph [label="Task queue"];
+		delayed	[label="Delayed message\n(delay ≤ queue maximum, 15 min on SQS)"];
+		receiver	[label="Receiver checks due time"];
+		delayed -> receiver;
+		receiver -> delayed	[label="not due: re-enqueue\nwith remaining time"];
+	}
+	worker	[label="Worker runs the step\n(tasks are idempotent)"];
+	receiver -> worker	[label="retry due"];
+	timeout	[label="Record StepTimeoutFired\n(sequence check rejects it\nif the run has moved on)"];
+	receiver -> timeout	[label="timer due"];
+	fail	[label="Step attempt fails\n(retried per step, never per run)"];
+	worker -> fail	[label=failure];
+	backoff	[label="Delay = random(0, min(cap, base × 2^attempt))\nbase 2 s, cap 5 min"];
+	fail -> backoff	[label="attempts left\n(max per step type, with default)"];
+	exhausted	[label="Record StepFailed\nand fail the run"];
+	fail -> exhausted	[label="attempts exhausted"];
+	backoff -> delayed	[label=retry];
+	scheduled	[label="Step scheduled\nwith a timeout"];
+	scheduled -> delayed	[label=timer];
+}
