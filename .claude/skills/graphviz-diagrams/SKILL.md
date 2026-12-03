@@ -19,7 +19,7 @@ These rules apply to every diagram in a document. Draw it with Graphviz unless t
 
 Start every diagram with these three lines:
 
-```
+```dot
 graph [rankdir=LR, nodesep=0.35, ranksep=0.6, fontname="Helvetica", fontsize=11, color=gray40];
 node  [shape=box, fontname="Helvetica", fontsize=11];
 edge  [arrowsize=0.7, fontname="Helvetica", fontsize=11];
@@ -50,10 +50,12 @@ edge  [arrowsize=0.7, fontname="Helvetica", fontsize=11];
 - Name the source file with the `.gv` extension.
 - Number the diagram files in the order in which they appear in the document, for example `01-architecture-overview.gv`.
 - Keep the source in canonical form. Run `dot -Tcanon` on a copy in a scratch directory and repeat until the output no longer changes, then copy the result back. Never run `dot` with an output file that is also its input.
-- Render the SVG with `dot -Tsvg` after every change to a `.gv` file, in the same step, and view the image before reporting the change. To view it, use a PNG preview rendered from the same source into a scratch directory; the preview is never kept next to the document. An edge through a label, an edge looping around the diagram, or an empty area of about a quarter of the image means reorder or regroup the source and render again.
+- Render the SVG with `dot -Tsvg` after every change to a `.gv` file, in the same step, and view the image before reporting the change.
+  To view it, use a PNG preview rendered from the same source into a scratch directory; the preview is never kept next to the document. An edge through a label, an edge looping around the diagram, or an empty area of about a quarter of the image means reorder or regroup the source and render again.
 - Embed the SVG in the document with a relative link, for example `![Architecture overview](01-architecture-overview.svg)`.
 
-The shell function below does the canonicalisation and rendering in one step, as `render <draft.gv> <target.gv>`. It leaves the draft untouched, writes the canonical source to the target and the SVG next to it, prints the SVG's size in points for the width check in Layout, and prints the path of a PNG preview in a temporary directory for viewing. If the canonical form does not settle, reorder or regroup the draft instead of adding layout tricks.
+The shell function below does the canonicalisation and rendering in one step, as `render <draft.gv> <target.gv>`. It leaves the draft untouched, writes the canonical source to the target and the SVG next to it, prints the SVG's size in points for the width check in Layout,
+and prints the path of a PNG preview in a temporary directory for viewing. If the canonical form does not settle, reorder or regroup the draft instead of adding layout tricks.
 
 ```bash
 render() {
