@@ -10,9 +10,10 @@ These rules apply to every diagram in a document. Draw it with Graphviz unless t
 ## Scope
 
 - Draw a diagram only where the flow is not clear from the text.
-- Show boxes, arrows and grouping (clusters). Nothing else: no icons, colours, shadows or decorative shapes, with two exceptions:
+- Show boxes, arrows and grouping (clusters). Nothing else: no colours, shadows or decorative shapes, with two exceptions:
   - Draw stores (databases, queues, caches) as cylinders (`shape=cylinder`), so a reviewer sees at a glance what holds state. Every other component is a box.
   - Draw cluster borders in grey (`color=gray40`, set in Defaults), so a cluster reads as a group and not as a component.
+- Icons are allowed only as Unicode symbols written into the label text, for example `⚙ Scheduler` or `⚠ alert`. Never use image files, the `image` attribute, `<IMG>` in HTML-like labels, or icon-like node shapes. Prefer monochrome symbols (arrows, Miscellaneous Symbols, Dingbats) over emoji: emoji often lack a font and render as an empty box. Check in the PNG preview that every symbol renders as a glyph; if it does not, pick another symbol or drop it.
 - Use the component names from the document's text, so a reviewer can match them.
 
 ## Defaults
