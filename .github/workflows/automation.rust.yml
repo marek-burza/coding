@@ -6,6 +6,9 @@ on: [push]
 permissions:
   contents: read
 
+env:
+  CARGO_INCREMENTAL: 0
+
 jobs:
   pipeline:
     name: Pipeline
@@ -17,8 +20,27 @@ jobs:
         with:
           persist-credentials: false
       - name: Preparing
+        id: toolchain
         run: |
           rustup update stable
+          echo "rustc=$(rustc -vV | sed -n 's/^commit-hash: //p')" >> "$GITHUB_OUTPUT"
+          echo "CARGO_INSTALL_ROOT=$HOME/.cargo-tools" >> "$GITHUB_ENV"
+          echo "$HOME/.cargo-tools/bin" >> "$GITHUB_PATH"
+      - name: Caching tools
+        uses: actions/cache@v6.1.0
+        with:
+          path: ~/.cargo-tools/
+          key: cargo-tools-${{ runner.os }}-${{ steps.toolchain.outputs.rustc }}
+      - name: Caching
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: rust-${{ steps.toolchain.outputs.rustc }}-${{ hashFiles('Cargo.toml', 'Cargo.lock') }}
+          restore-keys: rust-${{ steps.toolchain.outputs.rustc }}-
       - name: Linting
         run: |
           /bin/sh .github/workflows/rust.linter.sh

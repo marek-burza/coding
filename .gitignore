@@ -17,4 +17,3 @@ coverage.xml
 lcov.info
 mod.rs
 target*
-Cargo.lock

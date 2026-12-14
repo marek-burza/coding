@@ -3,10 +3,9 @@
 set -e
 
 rustup component add clippy rustfmt
-cargo install cargo-machete --locked
+command -v cargo-machete >/dev/null || cargo install --locked cargo-machete
 
-rm -rf Cargo.lock target || true
-cargo clippy
+cargo clippy --locked
 cargo fmt --all -- --check
 cargo machete
 find . -name mod.rs -exec rm -f {} \;
