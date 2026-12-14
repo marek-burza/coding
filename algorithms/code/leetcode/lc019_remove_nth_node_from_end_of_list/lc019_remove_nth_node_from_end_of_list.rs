@@ -14,7 +14,7 @@ impl Solution {
     fn length(head: &mut Option<Box<ListNode>>) -> i32 {
         let mut current = head;
         let mut count = 0;
-        while let Some(ref mut node) = current {
+        while let Some(node) = current {
             count += 1;
             current = &mut node.next;
         }

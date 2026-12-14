@@ -36,7 +36,7 @@ impl Solution {
                 l2 = node.next;
             }
             let summed = carry + value1 + value2;
-            if let Some(ref mut node) = tail {
+            if let Some(node) = tail {
                 node.next = Some(Box::new(ListNode {
                     val: summed % 10,
                     next: None,

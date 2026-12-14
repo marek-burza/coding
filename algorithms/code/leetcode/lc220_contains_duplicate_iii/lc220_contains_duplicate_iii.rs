@@ -17,15 +17,15 @@ impl Solution {
         for num in nums {
             let ceiling = sorted.range((Excluded(num), Unbounded)).next();
             let floor = sorted.range((Unbounded, Excluded(num))).next_back();
-            if let Some(ceiling) = ceiling {
-                if ceiling - num <= t {
-                    return true;
-                }
+            if let Some(ceiling) = ceiling
+                && ceiling - num <= t
+            {
+                return true;
             }
-            if let Some(floor) = floor {
-                if num - floor <= t {
-                    return true;
-                }
+            if let Some(floor) = floor
+                && num - floor <= t
+            {
+                return true;
             }
             ordered.push(num);
             let sorted_vector: Vec<i32> = sorted.iter().cloned().collect();
