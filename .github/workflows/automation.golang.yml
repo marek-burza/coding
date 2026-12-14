@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   pipeline:
-    name: Pipeline
+    name: Go
     runs-on: ubuntu-latest
     environment: codecov
     steps:
