@@ -34,10 +34,14 @@ fn traverse(path: PathBuf) {
         if mod_rs_body.is_empty() {
             mod_rs_body = String::from("\n");
         }
-        fs::write(mod_rs_path, mod_rs_body).unwrap();
+        if fs::read_to_string(&mod_rs_path).ok().as_deref() != Some(mod_rs_body.as_str()) {
+            fs::write(mod_rs_path, mod_rs_body).unwrap();
+        }
     }
 }
 
 fn main() {
+    println!("cargo:rerun-if-changed=build.rs");
+    println!("cargo:rerun-if-changed=algorithms/code");
     traverse(PathBuf::from("algorithms/code"));
 }

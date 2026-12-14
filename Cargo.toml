@@ -12,8 +12,10 @@ regex = "1.11.1"
 serde = { version = "1.0.210", features = ["derive"] }
 serde_json = "1.0.128"
 sha2 = "0.10.8"
-tokio = { version = "1.40.0", features = ["full"] }
-tower = { version = "0.5.1", features = ["full"] }
+tokio = { version = "1.40.0", features = ["macros", "net", "rt-multi-thread"] }
+
+[dev-dependencies]
+tower = { version = "0.5.1", features = ["util"] }
 
 [lib]
 name = "coding"
