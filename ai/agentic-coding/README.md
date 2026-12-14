@@ -5,10 +5,13 @@
 The general rule: I use agents in proportion to the strength of the feedback loop around them - the more a deterministic check can tell the agent it is wrong, the more I delegate.
 
 This is how I structure AI coding agents and guardrails in my daily engineering process to maximize throughput while maintaining test coverage and software reliability:
-- All code, whether written by a human or an agent, is subject to automated checks: tests (unit, integration, e2e, etc.) and coverage gates, type checking, linting, dependency checks (dependency update strategy, removal of unused dependencies, license checks), complexity caps and vulnerability scans. Anything that can be left to deterministic software, solvers or policies should be left to such specialized deterministic tools.
+- All code, whether written by a human or an agent, is subject to automated checks: tests (unit, integration, end-to-end, etc.) and coverage gates, type checking, linting, dependency checks (dependency update strategy, removal of unused dependencies, license checks), complexity caps and vulnerability scans.
+  Anything that can be left to deterministic software, solvers or policies should be left to such specialized deterministic tools.
 - All core functionality code is subject to human code review.
 - The agent gets its context at the start of the project: a CLAUDE.md or AGENTS.md with an architecture draft, pointers to the company's or team's conventions, and skills shared by the team (ideally loaded depending on the type of task, to keep the context focused). Where applicable, an ontology grounds the agent's work in the relevant domain knowledge.
-- Simple modifications that a human can verify at a glance do not require an upfront plan. As soon as a change involves more complexity (it spans multiple files, requires multiple steps, crosses a team boundary or touches an interface contract), the agent must write a plan and keep iterating on it in a dialog with a human until all ambiguity is removed and all decisions are made, before I sign off on its execution. Iterating on a plan is cheaper than on implementation (especially the bigger the task).
+- Simple modifications that a human can verify at a glance do not require an upfront plan.
+  As soon as a change involves more complexity (it spans multiple files, requires multiple steps, crosses a team boundary or touches an interface contract), the agent must write a plan and keep iterating on it in a dialog with a human until all ambiguity is removed and all decisions are made, before I sign off on its execution.
+  Iterating on a plan is cheaper than on implementation (especially the bigger the task).
 - Executing a plan starts with writing tests (or evals where an AI/ML model is involved) before the actual functionality, just like in TDD.
 - Individual implementation steps are kept small enough for a human to review with full understanding.
 - The granularity of the plan's steps is proportionate to the size of the task and its proximity to the critical path of the code I work with (e.g. scaffolding code or build configuration calls for less scrutiny than core functionality).
@@ -23,7 +26,7 @@ This is how I structure AI coding agents and guardrails in my daily engineering 
 - Well (strongly) typed languages with semantics explicitly encoded in syntax fare better (e.g. implicit aspect of lifetimes in Rust when not explicitly declared did lead on occasion to agent's "back-and-forth" retries leading it to increasingly complex solutions). Another words - type system is not the whole contract.
 - Where error message is verbose, documentation low, and there is no impact on the critical code path (e.g. nix scaffolding code around a Rust crate) more autonomy and loops may be the quick way forward.
 - Coding agents benefit from direct input where creativity is required - e.g. troubleshooting, incomplete or indirect information.
-- When troubleshooting, and test coverage is good point the agent to the test rather than impementation in search of an issue - being able to replicate the failure trumps reasoning only about code correctness. This assumes a solid trust in the test itself.
+- When troubleshooting, and test coverage is good point the agent to the test rather than implementation in search of an issue - being able to replicate the failure trumps reasoning only about code correctness. This assumes a solid trust in the test itself.
 - It is frequently a good idea to instruct the agent to break code to verify the implementation of tests (and their effectiveness).
 - Estimates of time expected for implementation made by an agent seem to be anchored in the human capacity frame of reference (likely and artifact of what LLMs were trained on).
 
@@ -38,10 +41,10 @@ This is how I structure AI coding agents and guardrails in my daily engineering 
 - `claude mcp add ...` - MCP!
 - `/install-github-app` - ability to: mention `@claude` from an issue or a PR to interact there, have Claude Code review your PR
 - Use `--teleport` to move cession between web and terminal
-- Turn every (repeated) Claude mistake into a rule in `CLAUDE.md`, same with PR/MR ("review and extractnew desirable patterns/conventions, and preventable anti-patterns")
+- Turn every (repeated) Claude mistake into a rule in `CLAUDE.md`, same with PR/MR ("review and extract new desirable patterns/conventions, and preventable antipatterns")
 - Use smartest model to reduce mistakes/churn/dead-ends
 - Plan (interactively), then execute (automatically)
-- Consider [sub-agents](https://code.claude.com/docs/en/sub-agents) for specific domain/expertise/tool and to avoid poluting main context window
+- Consider [sub-agents](https://code.claude.com/docs/en/sub-agents) for specific domain/expertise/tool and to avoid polluting main context window
 - Automate everything with hooks to reduce interruptions / defend flow
 - Use "Stop" hook for long-running tasks to verify work delivered
 - Tests / verification are crucial
@@ -50,9 +53,14 @@ This is how I structure AI coding agents and guardrails in my daily engineering 
   - Faux XML tags allow the model to delimit better the fragments of the prompt you refer to, or to "understand" their semantics better
   - If you have one long prompt with orthogonal asks, you may consider breaking it up into a chain of prompts
 - MCP (Model Context Protocol) - open standard of a protocol & a framework for integration of domain-specific tools, resource/data retrieval & predefined prompts
-- RAG (Retrieval Augmented Generation) - technique for LLMs to retrieve and incorporate information from sources too large to be included in context (or supplemental to it); RAG is concerned with chunking strategies, mapping of chunks and query to embeddings, using distance measure for ranking, combining this with other ranking methods (e.g. BM25 lexical search) and combining rankings (e.g. RRF - Reciprocal Rank Fusion). Claude/LLMs can come in as an additional reranker at the end of the pipeline, or in the form of contextual retrieval concept where it is used to augment chunk with context situating the chunk in a larger document.
+- RAG (Retrieval Augmented Generation) - technique for LLMs to retrieve and incorporate information from sources too large to be included in context (or supplemental to it);
+  RAG is concerned with chunking strategies, mapping of chunks and query to embeddings, using distance measure for ranking, combining this with other ranking methods (e.g. BM25 lexical search) and combining rankings (e.g. RRF - Reciprocal Rank Fusion).
+  Claude/LLMs can come in as an additional reranker at the end of the pipeline, or in the form of contextual retrieval concept where it is used to augment chunk with context situating the chunk in a larger document.
 - Skills: consult the [best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices) and [examples](https://github.com/anthropics/skills/tree/main/skills)
-- Planning: Instruct to read in depth (provide specific path if known), understand how it works in great detail, and write a plan for X, then iterate on the written plan (review/annotate it and send back to address notes without implementing the plan yet), once the plan is okay ask to add a detailed "to do" list of tasks specific enough so that an agent can implement them without guessing, once that is in place instruct to execute it all while marking tasks as done and not finishing until all steps/phases are completed. Other tips: one may apply is cherry-picking from the plan to separate concerns, removing nice-to-haves from the plan, instructing to protect existing interfaces.
+- Planning: Instruct to read in depth (provide specific path if known), understand how it works in great detail, and write a plan for X, then iterate on the written plan (review/annotate it and send back to address notes without implementing the plan yet),
+  once the plan is okay ask to add a detailed "to do" list of tasks specific enough so that an agent can implement them without guessing,
+  once that is in place instruct to execute it all while marking tasks as done and not finishing until all steps/phases are completed.
+  Other tips: one may apply is cherry-picking from the plan to separate concerns, removing nice to haves from the plan, instructing to protect existing interfaces.
 - When properly sandboxed use [auto mode](https://claude.com/blog/auto-mode) to reduce interruptions: `claude --enable-auto-mode`
 - If hosted models are an option, you can use e.g. [MiniMax M2.7 to get most of performance for a fraction of the cost](https://blog.kilo.ai/p/we-tested-minimax-m27-against-claude)
 

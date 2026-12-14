@@ -14,6 +14,7 @@ fn traverse(path: PathBuf) {
                     let entry_path = entry.path();
                     let entry_name = entry_path.file_name().unwrap().to_str().unwrap();
                     if entry_name.starts_with('.')
+                        || entry_name == "target"
                         || entry_name.contains('-')
                         || entry_name.starts_with("rmeta")
                     {

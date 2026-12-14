@@ -24,7 +24,8 @@ Deterministic software:
 - Identity (of physical items, human operators and technological artifacts) & security (authentication & authorization, sandboxing, etc.).
 - Executing a chain of actions (with clear and validated interface contracts).
 - Hard constraints and safety: operating limits (ranges of physical values), physical safety (e.g. collision avoidance) and domain logic (e.g. checking that a schedule is feasible, ordering does not breach invariants). These live in code and policy engines, never only in a prompt.
-- The audit trail. Every technological artifact is versioned and traceable: code, prompts, model versions, tool definitions, the ontology (reviewed and tested like code), retrieval indexes, eval sets and datasets. Every fact an agent uses links back to its source record (provenance). Every run is one trace (model calls, tool calls, input snapshots, approvals), with a correlation ID carried across services, subagents and resulting records, structured as steps a human reviewer can follow and reason about.
+- The audit trail. Every technological artifact is versioned and traceable: code, prompts, model versions, tool definitions, the ontology (reviewed and tested like code), retrieval indices, eval sets and datasets. Every fact an agent uses links back to its source record (provenance).
+  Every run is one trace (model calls, tool calls, input snapshots, approvals), with a correlation ID carried across services, subagents and resulting records, structured as steps a human reviewer can follow and reason about.
 
 AI:
 - Turning an operator's intent into a draft protocol or a plan, which is then validated against the constraints above.
@@ -34,7 +35,9 @@ AI:
 
 ## Patterns
 
-Based on Anthropic's [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents) (Schluntz & Zhang). Start from a single LLM call augmented with retrieval, tools and memory; add a pattern only when it measurably beats that, and an agent only when its role has its own tools, context or permissions. Workflows (fixed code paths) come before agents (the LLM directs its own steps). An agent is an LLM that runs tools in a loop to achieve a goal, the goal being the stopping condition ([Willison](https://simonwillison.net/2025/Sep/18/agents/); Anthropic uses the same definition).
+Based on Anthropic's [Building Effective Agents](https://www.anthropic.com/engineering/building-effective-agents) (Schluntz & Zhang).
+Start from a single LLM call augmented with retrieval, tools and memory; add a pattern only when it measurably beats that, and an agent only when its role has its own tools, context or permissions.
+Workflows (fixed code paths) come before agents (the LLM directs its own steps). An agent is an LLM that runs tools in a loop to achieve a goal, the goal being the stopping condition ([Willison](https://simonwillison.net/2025/Sep/18/agents/); Anthropic uses the same definition).
 
 - Prompt chaining: fixed sequence of LLM calls with programmatic gates between steps. Use when the task splits cleanly into known steps (e.g. draft a protocol, validate it, then translate it into instrument commands).
 - Routing: classify the input, dispatch to a specialized prompt, tool or model. Use when inputs fall into distinct categories handled better separately (e.g. small or local models for simple classification and extraction, frontier models for multi-step reasoning).
@@ -46,7 +49,11 @@ Based on Anthropic's [Building Effective Agents](https://www.anthropic.com/engin
 
 ## Context Engineering
 
-Assembling, at every model call, the smallest set of high-signal tokens (system prompt, tools, examples, history, retrieved data) that makes the desired behavior most likely. Output is a product of context and weights, and improving the context is cheaper and faster than a bigger model or more thinking. Based on Drew Breunig's [The State of Context Engineering](https://www.dbreunig.com/2026/10/24/the-state-of-context-engineering.html) and [How Contexts Fail and How to Fix Them](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html), Anthropic's [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents), Manus' [Lessons from Building Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus) and Chroma's [Context Rot](https://research.trychroma.com/context-rot).
+Assembling, at every model call, the smallest set of high-signal tokens (system prompt, tools, examples, history, retrieved data) that makes the desired behavior most likely.
+Output is a product of context and weights, and improving the context is cheaper and faster than a bigger model or more thinking.
+Based on Drew Breunig's [The State of Context Engineering](https://www.dbreunig.com/2026/10/24/the-state-of-context-engineering.html) and [How Contexts Fail and How to Fix Them](https://www.dbreunig.com/2025/06/22/how-contexts-fail-and-how-to-fix-them.html),
+Anthropic's [Effective Context Engineering for AI Agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents),
+Manus' [Lessons from Building Manus](https://manus.im/blog/Context-Engineering-for-AI-Agents-Lessons-from-Building-Manus) and Chroma's [Context Rot](https://research.trychroma.com/context-rot).
 
 Pitfalls:
 - Context rot: recall and reasoning degrade gradually as the window fills, in every model. Context is an attention budget, and a long window fits more information but also more errors.
@@ -72,11 +79,13 @@ Best practices and tactics:
 - Keep errors in: failed actions and stack traces in the context keep the model from repeating them.
 - KV-cache: stable prefix (no timestamps at the top), append-only context, deterministic serialization. Cached input tokens can be ~10x cheaper.
 - Deterministic first: assemble the context in code wherever possible and leave to the model only what can't be specified.
-- Typed domain model: ground agents in an ontology (objects, states, relations, allowed actions) rather than flat documents; a typed knowledge graph lifted industrial agents from 65% to 82-83% accuracy, so the data layer matters more than the model. Validate data contracts (schema, units, timezones) on ingestion, show the agent the data's age, and let tools turn raw signals into statistics and events instead of feeding the model raw arrays.
+- Typed domain model: ground agents in an ontology (objects, states, relations, allowed actions) rather than flat documents; a typed knowledge graph lifted industrial agents from 65% to 82-83% accuracy, so the data layer matters more than the model.
+  Validate data contracts (schema, units, timezones) on ingestion, show the agent the data's age, and let tools turn raw signals into statistics and events instead of feeding the model raw arrays.
 
 ## Designing MCPs
 
-Based on Anthropic's [Writing Effective Tools for Agents](https://www.anthropic.com/engineering/writing-tools-for-agents) (Aizawa) and the MCP spec's [Security Best Practices](https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices). Tools are a contract between deterministic software and a non-deterministic agent, so they are designed for the agent, not mirrored from an API.
+Based on Anthropic's [Writing Effective Tools for Agents](https://www.anthropic.com/engineering/writing-tools-for-agents) (Aizawa) and the MCP spec's [Security Best Practices](https://modelcontextprotocol.io/specification/2025-11-25/basic/security_best_practices).
+Tools are a contract between deterministic software and a non-deterministic agent, so they are designed for the agent, not mirrored from an API.
 
 - Workflows, not endpoints: a few targeted tools for high-impact tasks instead of wrapping every API endpoint. Consolidate multi-step operations (`schedule_event` over `list_users` + `list_events` + `create_event`) and prefer search over list. Use all MCP primitives: schema and reference data as resources, standard procedures as prompts.
 - Namespacing: prefix by service and resource (`asana_projects_search`) so overlapping tools stay distinguishable across servers.
