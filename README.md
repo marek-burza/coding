@@ -177,3 +177,7 @@ Tactics:
 - [Tech Interview Handbook: The 30 most common Software Engineer behavioral interview questions](https://www.techinterviewhandbook.org/behavioral-interview-questions/)
 - [Good answers](https://www.linkedin.com/posts/jithesh-anand_interviewpreparation-jobinterviewtips-careersuccess-activity-7213379334311448576-Z-HS) to behavioral questions
 - [Top Facebook Behavioral Interview Questions - Facebook Jedi Interview Round](https://medium.com/the-interview-sage/top-facebook-behavioral-interview-questions-facebook-jedi-interview-round-a816b3d5a750)
+
+## Code Reviews
+
+- [alibaba/open-code-review](https://github.com/alibaba/open-code-review)
