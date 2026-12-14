@@ -1,7 +1,7 @@
 // https://leetcode.com/problems/shuffle-an-array/
 // #medium
 
-use rand::Rng;
+use rand::RngExt;
 
 pub struct Solution {
     nums: Vec<i32>,

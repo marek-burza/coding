@@ -64,7 +64,7 @@ pub async fn put_data(
     let mut hasher = Sha256::new();
     hasher.update(identifier);
     let result = hasher.finalize();
-    let object_id = format!("{:x}", result);
+    let object_id: String = result.iter().map(|byte| format!("{byte:02x}")).collect();
     state
         .write()
         .unwrap()
@@ -106,9 +106,9 @@ pub type SharedState = Arc<RwLock<AppState>>;
 
 fn create_router(shared_state: &SharedState) -> Router {
     Router::new()
-        .route("/data/:repository/:object_id", get(get_data))
-        .route("/data/:repository", put(put_data))
-        .route("/data/:repository/:object_id", delete(delete_data))
+        .route("/data/{repository}/{object_id}", get(get_data))
+        .route("/data/{repository}", put(put_data))
+        .route("/data/{repository}/{object_id}", delete(delete_data))
         .with_state(Arc::clone(shared_state))
 }
 
