@@ -21,7 +21,7 @@ impl Solution {
         mut l1: Option<Box<ListNode>>,
         mut l2: Option<Box<ListNode>>,
     ) -> Option<Box<ListNode>> {
-        let mut handle = Some(Box::new(ListNode::new(0)));
+        let mut handle = Box::new(ListNode::new(0));
         let mut tail = &mut handle;
         let mut carry = 0;
         while l1.is_some() || l2.is_some() || carry != 0 {
@@ -36,16 +36,11 @@ impl Solution {
                 l2 = node.next;
             }
             let summed = carry + value1 + value2;
-            if let Some(node) = tail {
-                node.next = Some(Box::new(ListNode {
-                    val: summed % 10,
-                    next: None,
-                }));
-                tail = &mut node.next;
-            }
+            tail.next = Some(Box::new(ListNode::new(summed % 10)));
+            tail = tail.next.as_mut().unwrap();
             carry = summed / 10;
         }
-        handle.unwrap().next
+        handle.next
     }
 }
 

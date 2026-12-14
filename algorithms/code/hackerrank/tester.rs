@@ -54,3 +54,13 @@ pub fn write_and_check_output(origin: &str, name: &str, results: &[String]) {
     write_lines(origin, name, results);
     diff_check(origin, name);
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_locate_without_parent() {
+        assert_eq!(locate_test_file("", "input", "00"), "");
+    }
+}

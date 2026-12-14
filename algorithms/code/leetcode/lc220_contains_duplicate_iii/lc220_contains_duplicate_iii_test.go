@@ -32,3 +32,8 @@ func Test21474836402147483641And1And100(t *testing.T) {
 	nums := []int{2147483640, 2147483641}
 	generic(t, containsNearbyAlmostDuplicate(nums, 1, 100), true)
 }
+
+func Test1231And3And0(t *testing.T) {
+	nums := []int{1, 2, 3, 1}
+	generic(t, containsNearbyAlmostDuplicate(nums, 3, 0), true)
+}

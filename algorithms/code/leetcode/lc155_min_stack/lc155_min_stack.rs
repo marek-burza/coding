@@ -77,4 +77,15 @@ mod tests {
         stack.push(1);
         assert_eq!(stack.get_min(), 1);
     }
+
+    #[test]
+    fn test_larger_than_min() {
+        let mut stack = MinStack::new();
+        stack.push(5);
+        stack.push(7);
+        assert_eq!(stack.get_min(), 5);
+        stack.pop();
+        assert_eq!(stack.top(), 5);
+        assert_eq!(stack.get_min(), 5);
+    }
 }

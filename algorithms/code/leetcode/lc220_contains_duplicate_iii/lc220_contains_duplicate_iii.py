@@ -53,3 +53,7 @@ class TestCode:
     def test_2147483640_2147483641__1__100(self) -> None:
         nums = [2147483640, 2147483641]
         assert Solution().containsNearbyAlmostDuplicate(nums, 1, 100)
+
+    def test_1_2_3_1__3__0(self) -> None:
+        nums = [1, 2, 3, 1]
+        assert Solution().containsNearbyAlmostDuplicate(nums, 3, 0)

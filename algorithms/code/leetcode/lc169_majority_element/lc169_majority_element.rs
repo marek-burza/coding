@@ -11,15 +11,10 @@ impl Solution {
         for &value in nums {
             *frequencies.entry(value).or_insert(0) += 1;
         }
-        let mut result = i32::MIN;
-        let mut count = i32::MIN;
-        for (&value, &other) in frequencies.iter() {
-            if count <= other {
-                result = value;
-                count = other;
-            }
-        }
-        result
+        frequencies
+            .into_iter()
+            .max_by_key(|&(_, count)| count)
+            .map_or(i32::MIN, |(value, _)| value)
     }
 }
 

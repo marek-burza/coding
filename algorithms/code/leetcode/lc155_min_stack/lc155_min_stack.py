@@ -49,3 +49,12 @@ class TestCode:
         assert solution.getMin() == 2
         solution.push(1)
         assert solution.getMin() == 1
+
+    def test_larger_than_min(self) -> None:
+        solution = MinStack()
+        solution.push(5)
+        solution.push(7)
+        assert solution.getMin() == 5
+        solution.pop()
+        assert solution.top() == 5
+        assert solution.getMin() == 5

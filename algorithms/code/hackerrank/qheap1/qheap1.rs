@@ -152,6 +152,13 @@ mod tests {
     }
 
     #[test]
+    fn test_delete_absent() {
+        let mut heap: VecDeque<i32> = VecDeque::from([0, 3, 5, 6]);
+        heap_delete(&mut heap, 42);
+        assert_eq!(heap, VecDeque::from([0, 3, 5, 6]));
+    }
+
+    #[test]
     fn test_example() {
         main_tested("example");
     }

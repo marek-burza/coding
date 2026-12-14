@@ -105,4 +105,9 @@ mod tests {
         shared_check(&mut result);
         assert_eq!(*get_after_n_nexts(&mut result, 6), None);
     }
+
+    #[test]
+    fn test_both_empty() {
+        assert_eq!(Solution::merge_two_lists(None, None), None);
+    }
 }

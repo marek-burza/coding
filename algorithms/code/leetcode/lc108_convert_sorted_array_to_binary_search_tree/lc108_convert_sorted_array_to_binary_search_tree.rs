@@ -109,6 +109,10 @@ mod tests {
     #[test]
     fn test_self() {
         assert_eq!(0, min_height(&None));
+        assert_eq!(
+            2,
+            min_height(&TreeNode::new(0, None, TreeNode::new(1, None, None)))
+        );
         assert!(!is_bst(&TreeNode::new(
             0,
             TreeNode::new(10, None, None),

@@ -2,20 +2,16 @@
 // #medium
 
 use std::collections::BTreeSet;
-use std::ops::Bound::{Excluded, Unbounded};
+use std::ops::Bound::{Excluded, Included, Unbounded};
 
 pub struct Solution;
 
 impl Solution {
-    fn binary_search(items: &[i32], value: i32) -> Option<usize> {
-        items.binary_search(&value).ok()
-    }
-
     pub fn contains_nearby_almost_duplicate(nums: Vec<i32>, k: i32, t: i32) -> bool {
         let mut sorted: BTreeSet<i32> = BTreeSet::new();
         let mut ordered: Vec<i32> = Vec::new();
         for num in nums {
-            let ceiling = sorted.range((Excluded(num), Unbounded)).next();
+            let ceiling = sorted.range((Included(num), Unbounded)).next();
             let floor = sorted.range((Unbounded, Excluded(num))).next_back();
             if let Some(ceiling) = ceiling
                 && ceiling - num <= t
@@ -28,10 +24,7 @@ impl Solution {
                 return true;
             }
             ordered.push(num);
-            let sorted_vector: Vec<i32> = sorted.iter().cloned().collect();
-            if Self::binary_search(&sorted_vector, num).is_none() {
-                sorted.insert(num);
-            }
+            sorted.insert(num);
             if ordered.len() as i32 > k {
                 let removed = ordered.remove(0);
                 sorted.remove(&removed);
@@ -73,5 +66,11 @@ mod tests {
     fn test_21474836402147483641_1_100() {
         let nums = vec![2147483640, 2147483641];
         assert!(Solution::contains_nearby_almost_duplicate(nums, 1, 100));
+    }
+
+    #[test]
+    fn test_1231_3_0() {
+        let nums = vec![1, 2, 3, 1];
+        assert!(Solution::contains_nearby_almost_duplicate(nums, 3, 0));
     }
 }

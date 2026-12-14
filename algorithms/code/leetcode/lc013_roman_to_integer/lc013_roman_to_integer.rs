@@ -50,4 +50,9 @@ mod tests {
     fn test_nothing() {
         assert_eq!(Solution::roman_to_int(String::new()), 0);
     }
+
+    #[test]
+    fn test_unknown_symbol_counts_as_zero() {
+        assert_eq!(Solution::roman_to_int("XZI".to_string()), 11);
+    }
 }

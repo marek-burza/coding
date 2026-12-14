@@ -43,9 +43,7 @@ impl Solution {
                 result.push(Vec::new());
             }
             let annotated_node = annotated.node.borrow();
-            if let Some(line) = result.last_mut() {
-                line.push(annotated_node.val);
-            }
+            result.last_mut().unwrap().push(annotated_node.val);
             if let Some(left) = &annotated_node.left {
                 queue.push(AnnotatedNode {
                     node: Rc::clone(left),
