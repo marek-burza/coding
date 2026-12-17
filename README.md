@@ -85,17 +85,17 @@ Tactics:
 - Is anything missing (look closer at details/aspects)?
 - How would it change the behavior of users?
 
-### [Practice algorithm design challenges](algorithms)
+### [Practice algorithm design challenges](algorithm-design)
 
 ![Status Python](https://github.com/marek-burza/coding/workflows/Python/badge.svg)
 ![Status Go](https://github.com/marek-burza/coding/workflows/Go/badge.svg)
 ![Status Rust](https://github.com/marek-burza/coding/workflows/Rust/badge.svg)
 [![Coverage](https://codecov.io/gh/marek-burza/coding/branch/main/graph/badge.svg)](https://codecov.io/gh/marek-burza/coding)
 
-- [HackerRank](https://www.hackerrank.com/) - [my solutions](algorithms/code/hackerrank)
-- [LeetCode](https://leetcode.com/) - [my solutions](algorithms/code/leetcode)
-- [Codility](https://codility.com/) - [my solutions](algorithms/code/codility)
-- [Geeks for Geeks](https://www.geeksforgeeks.org/) - [my solutions](algorithms/code/geeksforgeeks)
+- [HackerRank](https://www.hackerrank.com/) - [my solutions](algorithm-design/code/hackerrank)
+- [LeetCode](https://leetcode.com/) - [my solutions](algorithm-design/code/leetcode)
+- [Codility](https://codility.com/) - [my solutions](algorithm-design/code/codility)
+- [Geeks for Geeks](https://www.geeksforgeeks.org/) - [my solutions](algorithm-design/code/geeksforgeeks)
 - [Codeforces](https://codeforces.com/)
 - [InterviewBit](https://www.interviewbit.com/) (consider their mock interviews)
 - [Kattis](https://open.kattis.com/)
