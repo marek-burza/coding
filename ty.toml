@@ -1,5 +1,5 @@
 [src]
-exclude = ["algorithm-design/code/other/banking", "algorithm-design/code/other/mac", "algorithm-design/code/other/federated_machine_learning"]
+exclude = ["algorithm-design/other/banking", "algorithm-design/other/mac", "algorithm-design/other/federated_machine_learning"]
 
 [rules]
 unused-type-ignore-comment = "ignore"

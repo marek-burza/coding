@@ -19,7 +19,7 @@ tower = { version = "0.5.1", features = ["util"] }
 
 [lib]
 name = "coding"
-path = "algorithm-design/code/lib.rs"
+path = "algorithm-design/lib.rs"
 doctest = false
 
 [lints.clippy]

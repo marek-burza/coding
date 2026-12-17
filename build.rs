@@ -43,6 +43,6 @@ fn traverse(path: PathBuf) {
 
 fn main() {
     println!("cargo:rerun-if-changed=build.rs");
-    println!("cargo:rerun-if-changed=algorithm-design/code");
-    traverse(PathBuf::from("algorithm-design/code"));
+    println!("cargo:rerun-if-changed=algorithm-design");
+    traverse(PathBuf::from("algorithm-design"));
 }
