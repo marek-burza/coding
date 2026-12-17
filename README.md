@@ -21,18 +21,6 @@
 5. Deep dive where the interviewer points.
 6. Failure modes, observability and security.
 
-### ML/AI Architecture
-
-1. Problem Formulation/Framing (use cases, business/product-oriented, elev pitch, translate from abstract-to-ML)
-2. Metrics, Offline (classification/regression/problem-specific metrics) and Online (how effective/correct in reality)
-3. Architectural Components (MVP Logic - DBs, servers, queues, alternatives, ML-specific “business logic” ones)
-4. Data Collection and Preparation (sources (users/obj), columns, labels, modality, class balancing, augmentation)
-5. Feature Engineering (ML types, embedding, feature interaction, selection, missing values, normalization, bins)
-6. Model Development and Offline Evaluation (objective type, simple/complex, data splits, optimizer, hyperparam)
-7. Prediction Service (ETL, interfacing, distributing, batch/online, edge/centralized)
-8. Online Testing and Deployment (A/B -> shadow -> canary)
-9. Scaling, Monitoring, and Updates (LB, cache, monitoring metrics, failures, drift/perf-drop, optim., skew/seasons)
-
 ## General Approach
 
 ### 0. Be the tech lead
@@ -111,8 +99,6 @@ Tactics:
 - [Codeforces](https://codeforces.com/)
 - [InterviewBit](https://www.interviewbit.com/) (consider their mock interviews)
 - [Kattis](https://open.kattis.com/)
-- [ACM-ICPC questions](https://icpc.baylor.edu/worldfinals/problems)
-- [Codejam questions](https://code.google.com/codejam/past-contests)
 
 ### Additional Coding Materials
 
@@ -125,6 +111,7 @@ Tactics:
 - [Google: Prepare for an Engineering Interview](https://youtu.be/ko-KkSmp-Lk)
 - [Interview tips from Google Software Engineers](https://youtu.be/XOtrOSatBoY)
 - [Coding Interview University](https://github.com/jwasham/coding-interview-university)
+- [Go Advice](https://github.com/cristaloleg/go-advice)
 
 ### Additional System Design Materials
 
@@ -156,8 +143,6 @@ Tactics:
 - [Tech Interview Handbook](https://www.techinterviewhandbook.org/) ([best practices](https://www.techinterviewhandbook.org/coding-interview-cheatsheet/)) ❗
 - [Gergely Orosz - Preparing for the Systems Design and Coding Interview](https://blog.pragmaticengineer.com/preparing-for-the-systems-design-and-coding-interviews/)
 - Mock interviews: [interviewing.io](https://interviewing.io/), [Pramp](https://www.pramp.com/), [Meet a Pro](https://www.meetapro.com/)
-- [Valve: Handbook for New Employees](https://cdn.cloudflare.steamstatic.com/apps/valve/Valve_NewEmployeeHandbook.pdf)
-- [Go Advice](https://github.com/cristaloleg/go-advice)
 
 
 ## Behavioral Interview
@@ -176,3 +161,4 @@ Tactics:
 ## Onboarding
 
 - [Egonex-AI/Understand-Anything](https://github.com/Egonex-AI/Understand-Anything)
+- [Valve: Handbook for New Employees](https://cdn.cloudflare.steamstatic.com/apps/valve/Valve_NewEmployeeHandbook.pdf)
