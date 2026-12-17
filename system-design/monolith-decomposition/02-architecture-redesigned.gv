@@ -1,0 +1,120 @@
+digraph architecture_redesigned {
+	graph [color=gray40,
+		compound=true,
+		fontname=Helvetica,
+		fontsize=11,
+		labelloc=b,
+		nodesep=0.35,
+		rankdir=BT,
+		ranksep=0.6
+	];
+	node [fillcolor=white,
+		fontname=Helvetica,
+		fontsize=11,
+		label="\N",
+		shape=box,
+		style=filled
+	];
+	edge [arrowsize=0.7,
+		fontname=Helvetica,
+		fontsize=11
+	];
+	subgraph cluster_clients {
+		graph [label=Clients];
+		{
+			graph [rank=same];
+			cx	[label="🖥 Client X",
+				shape=box3d];
+			c2	[label="💻 Client 2",
+				shape=box3d];
+			c1	[label="📱 Client 1",
+				shape=box3d];
+		}
+	}
+	subgraph cluster_ecs {
+		graph [label="▶ ECS Fargate + Autoscaling - no EC2",
+			labelloc=t
+		];
+		{
+			graph [rank=same];
+			note_api	[fillcolor="#FEFECE",
+				label="?\l- EKS\l",
+				shape=note];
+			api	[fillcolor="#D4EDDA",
+				label="Backend API\n(Spring Boot)",
+				shape=component];
+		}
+		api -> note_api	[dir=none,
+			style=dashed];
+	}
+	subgraph cluster_cf {
+		graph [label="▶ CloudFront (CDN) + S3 (storage) + Glacier (backup) - no EC2/Spring"];
+		{
+			graph [rank=same];
+			files	[fillcolor="#AAAAFF",
+				label="File Storage Service",
+				shape=cylinder];
+			note_web	[fillcolor="#FEFECE",
+				label="?\l- separate CF distributions\l- auth\l",
+				shape=note];
+			web	[fillcolor="#F8D7DA",
+				label="Web Application\n(Angular)",
+				shape=component];
+		}
+		web -> note_web	[dir=none,
+			style=dashed];
+	}
+	subgraph cluster_db {
+		graph [label="▶ Aurora Postgres, backup - no EC2"];
+		{
+			graph [rank=same];
+			note_db	[fillcolor="#FEFECE",
+				label="?\l- Aurora vs. RDS\l",
+				shape=note];
+			postgres	[fillcolor="#AAAAFF",
+				label="Database\n(postgresql)",
+				shape=cylinder];
+		}
+		postgres -> note_db	[dir=none,
+			style=dashed];
+	}
+	subgraph cluster_messaging {
+		graph [label="▶ SES (email), SNS (notifications) - no EC2/Spring"];
+		{
+			graph [rank=same];
+			push	[fillcolor="#AAAAFF",
+				label="Push Notifications Service",
+				shape=component];
+			email	[fillcolor="#AAAAFF",
+				label="Email Service",
+				shape=component];
+		}
+	}
+	c2 -> web	[label="https://static.company.com",
+		lhead=cluster_cf,
+		ltail=cluster_clients];
+	alb	[fillcolor="#AAAAFF",
+		label="▶ ALB (load balancing, TLS)",
+		shape=box3d];
+	c2 -> alb	[label="https://api.company.com",
+		ltail=cluster_clients];
+	api -> files	[label="Service invocation"];
+	api -> postgres	[label="Service invocation"];
+	queue	[fillcolor="#AAAAFF",
+		label="▶ SQS (decoupling), DLQ",
+		shape=cylinder];
+	api -> queue	[label="Service invocation"];
+	alb -> api;
+	ingress	[fillcolor="#AAAAFF",
+		label="▶ Cognito (auth)\n▶ Web ACL (firewall)",
+		shape=box3d];
+	alb -> ingress	[dir=none,
+		style=dashed];
+	queue -> email	[lhead=cluster_messaging];
+	ingress -> web	[dir=none,
+		lhead=cluster_cf,
+		style=dashed];
+	note_multi	[fillcolor="#FEFECE",
+		label="?\l- Multi-AZ & Multi-region concerns\l",
+		shape=note];
+}

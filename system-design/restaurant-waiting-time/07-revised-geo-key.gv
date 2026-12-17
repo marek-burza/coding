@@ -1,0 +1,54 @@
+graph revised_geo_key {
+	graph [color=gray40,
+		fontname=Helvetica,
+		fontsize=11,
+		nodesep=0.35,
+		rankdir=LR,
+		ranksep=0.6
+	];
+	node [fontname=Helvetica,
+		fontsize=11,
+		label="\N",
+		shape=box
+	];
+	edge [arrowsize=0.7,
+		fontname=Helvetica,
+		fontsize=11
+	];
+	subgraph cluster_cloud {
+		graph [label=Cloud];
+		ingress	[label="INGRESS / DNS"];
+		cdn	[label=CDN];
+		ingress -- cdn;
+		lb	[label=LB];
+		ingress -- lb;
+		static	[label="STATIC CONTENT\nSTORAGE",
+			shape=cylinder];
+		cdn -- static;
+		lookup	[label="LOOKUP NEAREST\nRESTAURANTS, MANUAL\nCORRECTIONS, APP LOCATION\nTRACKING, ETC."];
+		lb -- lookup;
+		query	[label="QUERY STATIC\nINFO"];
+		lb -- query;
+		waiting	[label="ESTIMATE\nWAITING TIME"];
+		lb -- waiting;
+		db	[label="NoSQL DB",
+			shape=cylinder];
+		lookup -- db;
+		capacity	[label="ESTIMATE CAPACITY\n& STORE (OFFLINE)",
+			style=dashed];
+		query -- capacity	[label="Queued triggers\n(if new restaurant queried)"];
+		waiting -- db	[label="key = crypto_hash(\nconcat(lat,lon))"];
+		capacity -- db;
+		checkins	[label="TRACK CHECK-INS"];
+		capacity -- checkins;
+		checkins -- waiting;
+	}
+	gyf	[label="GOOGLE / YELP /\nFOURSQUARE"];
+	query -- gyf;
+	opentable	[label=OPENTABLE];
+	capacity -- opentable;
+	facebook	[label=FACEBOOK];
+	checkins -- facebook;
+	app	[label="MOBILE APP"];
+	app -- ingress;
+}

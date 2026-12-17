@@ -1,0 +1,136 @@
+digraph architecture_current {
+	graph [color=gray40,
+		compound=true,
+		fontname=Helvetica,
+		fontsize=11,
+		labelloc=b,
+		nodesep=0.35,
+		rankdir=BT,
+		ranksep=0.6
+	];
+	node [fillcolor=white,
+		fontname=Helvetica,
+		fontsize=11,
+		label="\N",
+		shape=box,
+		style=filled
+	];
+	edge [arrowsize=0.7,
+		fontname=Helvetica,
+		fontsize=11
+	];
+	subgraph cluster_cl1 {
+		graph [label="Tenant 1 clients"];
+		{
+			graph [rank=same];
+			c1c	[label="🖥 Client X",
+				shape=box3d];
+			c1b	[label="💻 Client 2",
+				shape=box3d];
+			c1a	[label="📱 Client 1",
+				shape=box3d];
+		}
+	}
+	subgraph cluster_t1 {
+		graph [label="EC2 Instance 1"];
+		{
+			graph [rank=same];
+			d1	[fillcolor="#CFE2F3",
+				label="Database\n(postgresql)",
+				shape=cylinder];
+			a1	[fillcolor="#D4EDDA",
+				label="Backend API\n(Spring Boot)",
+				shape=component];
+			w1	[fillcolor="#F8D7DA",
+				label="Web Application\n(Angular.js)",
+				shape=component];
+		}
+	}
+	subgraph cluster_cl2 {
+		graph [label="Tenant 2 clients"];
+		{
+			graph [rank=same];
+			c2c	[label="🖥 Client X",
+				shape=box3d];
+			c2b	[label="💻 Client 2",
+				shape=box3d];
+			c2a	[label="📱 Client 1",
+				shape=box3d];
+		}
+	}
+	subgraph cluster_t2 {
+		graph [label="EC2 Instance 2"];
+		{
+			graph [rank=same];
+			d2	[fillcolor="#CFE2F3",
+				label="Database\n(postgresql)",
+				shape=cylinder];
+			a2	[fillcolor="#D4EDDA",
+				label="Backend API\n(Spring Boot)",
+				shape=component];
+			w2	[fillcolor="#F8D7DA",
+				label="Web Application\n(Angular.js)",
+				shape=component];
+		}
+	}
+	subgraph cluster_clx {
+		graph [label="Tenant X clients"];
+		{
+			graph [rank=same];
+			cxc	[label="🖥 Client X",
+				shape=box3d];
+			cxb	[label="💻 Client 2",
+				shape=box3d];
+			cxa	[label="📱 Client 1",
+				shape=box3d];
+		}
+	}
+	subgraph cluster_tx {
+		graph [label="EC2 Instance X"];
+		{
+			graph [rank=same];
+			dx	[fillcolor="#CFE2F3",
+				label="Database\n(postgresql)",
+				shape=cylinder];
+			ax	[fillcolor="#D4EDDA",
+				label="Backend API\n(Spring Boot)",
+				shape=component];
+			wx	[fillcolor="#F8D7DA",
+				label="Web Application\n(Angular.js)",
+				shape=component];
+		}
+	}
+	subgraph cluster_shared {
+		graph [label="Shared Services"];
+		{
+			graph [rank=same];
+			files	[fillcolor="#D4EDDA",
+				label="File Storage Service\n(Spring Boot)\nEC2 Instance (500 GiB)",
+				shape=component];
+			push	[fillcolor="#D4EDDA",
+				label="Push Notifications Service\n(Spring Boot)\nEC2 Instance",
+				shape=component];
+			email	[fillcolor="#D4EDDA",
+				label="Email Service\n(Spring Boot)\nEC2 Instance",
+				shape=component];
+		}
+	}
+	c1b -> w1	[label="http://api-1.company.com",
+		lhead=cluster_t1,
+		ltail=cluster_cl1];
+	a1 -> email	[label="Service invocation",
+		lhead=cluster_shared,
+		ltail=cluster_t1];
+	c2b -> w2	[label="http://api-2.company.com",
+		lhead=cluster_t2,
+		ltail=cluster_cl2];
+	a2 -> push	[label="Service invocation",
+		lhead=cluster_shared,
+		ltail=cluster_t2];
+	cxb -> wx	[label="http://api-X.company.com",
+		lhead=cluster_tx,
+		ltail=cluster_clx];
+	ax -> files	[label="Service invocation",
+		lhead=cluster_shared,
+		ltail=cluster_tx];
+}

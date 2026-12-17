@@ -1,0 +1,70 @@
+graph revised_security {
+	graph [color=gray40,
+		fontname=Helvetica,
+		fontsize=11,
+		nodesep=0.35,
+		rankdir=LR,
+		ranksep=0.6
+	];
+	node [fontname=Helvetica,
+		fontsize=11,
+		label="\N",
+		shape=box
+	];
+	edge [arrowsize=0.7,
+		fontname=Helvetica,
+		fontsize=11
+	];
+	subgraph cluster_cloud {
+		graph [label=Cloud];
+		subgraph cluster_storage {
+			graph [label=Storage];
+			db	[label="NoSQL DB",
+				shape=cylinder];
+			quadtree	[label="QUADTREE\nINDEX",
+				shape=cylinder];
+			db -- quadtree;
+			replication	[label=REPLICATION];
+			db -- replication;
+		}
+		ingress	[label="INGRESS / DNS"];
+		cdn	[label=CDN];
+		ingress -- cdn;
+		lb	[label=LB];
+		ingress -- lb;
+		secnote	[label="- TLS\l- AUTH\l- FIREWALL\l",
+			shape=note];
+		cdn -- secnote	[style=dashed];
+		static	[label="STATIC CONTENT\nSTORAGE",
+			shape=cylinder];
+		cdn -- static;
+		lb -- secnote	[style=dashed];
+		lookup	[label="LOOKUP NEAREST\nRESTAURANTS, MANUAL\nCORRECTIONS, APP LOCATION\nTRACKING, ETC."];
+		lb -- lookup;
+		query	[label="QUERY STATIC\nINFO"];
+		lb -- query;
+		waiting	[label="ESTIMATE\nWAITING TIME"];
+		lb -- waiting;
+		lookup -- db;
+		capacity	[label="ESTIMATE CAPACITY\n& STORE (OFFLINE)",
+			style=dashed];
+		query -- capacity	[label="Queued triggers\n(if new restaurant queried)"];
+		waiting -- db	[label="key = crypto_hash(\nconcat(lat,lon))"];
+		capacity -- db;
+		checkins	[label="TRACK CHECK-INS"];
+		capacity -- checkins;
+		checkins -- waiting;
+		vault	[label=VAULT,
+			shape=cylinder];
+		backups	[label=BACKUPS,
+			shape=cylinder];
+	}
+	gyf	[label="GOOGLE / YELP /\nFOURSQUARE"];
+	query -- gyf;
+	opentable	[label=OPENTABLE];
+	capacity -- opentable;
+	facebook	[label=FACEBOOK];
+	checkins -- facebook;
+	app	[label="MOBILE APP"];
+	app -- ingress;
+}

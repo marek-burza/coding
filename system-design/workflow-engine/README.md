@@ -71,7 +71,7 @@ Design a workflow execution engine that runs millions of automations daily.
 
 ## High-level design
 
-![Architecture overview](01-architecture-overview.png)
+![Architecture overview](01-architecture-overview.svg)
 
 - **API service**: validates requests, publishes definitions, creates runs. It enforces a per-tenant limit on run creation rate and on active runs, and returns `429` when a limit is exceeded.
 - **Definition store**: holds immutable workflow versions.
@@ -98,7 +98,7 @@ Every event for a run goes through the same loop:
 3. Append the event with the expected next `seq`.
 4. If the append succeeds, enqueue the steps that became ready. If it fails with a sequence conflict, another instance wrote first: reload and repeat from step 1.
 
-![Append loop](02-append-loop.png)
+![Append loop](02-append-loop.svg)
 
 If the enqueue fails after a successful append, the `StepScheduled` event has no task message. The loop finds such steps and re-enqueues them. Snapshots are written after accepted appends, so step 1 reads less on the next event.
 
@@ -108,17 +108,17 @@ Failover needs no takeover step. The next event for a run is handled by whicheve
 
 **Poll cycle**
 
-![Trigger poll cycle](03-trigger-poll-cycle.png)
+![Trigger poll cycle](03-trigger-poll-cycle.svg)
 
 **Serial execution per trigger**
 
-![Serial execution per trigger](04-serial-execution.png)
+![Serial execution per trigger](04-serial-execution.svg)
 
 ### Retries and timers
 
 **Retries, delays and timeouts**
 
-![Retries and timers](05-retries-and-timers.png)
+![Retries and timers](05-retries-and-timers.svg)
 
 ### Tenant limits and backpressure
 

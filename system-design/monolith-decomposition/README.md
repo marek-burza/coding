@@ -20,8 +20,7 @@ Additional concerns:
 
 Diagram:
 
-![Current Architecture](monolith-decomposition-1.png)
-<!-- podman run -i --rm -v $PWD:/w -w /w ghcr.io/plantuml/plantuml:latest -tpng -pipe < system-design/monolith-decomposition-1.plantuml > system-design/monolith-decomposition-1.png -->
+![Current Architecture](01-architecture-current.svg)
 
 ## Deliverable
 
@@ -53,8 +52,7 @@ Single points of failure:
 
 Thus what I would propose instead is this:
 
-![Redesigned Architecture](monolith-decomposition-2.png)
-<!-- podman run -i --rm -v $PWD:/w -w /w ghcr.io/plantuml/plantuml:latest -tpng -pipe < system-design/monolith-decomposition-2.plantuml > system-design/monolith-decomposition-2.png -->
+![Redesigned Architecture](02-architecture-redesigned.svg)
 
 Notes:
 

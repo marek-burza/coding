@@ -16,8 +16,7 @@ I encountered a variation of this system design assignment during on-site interv
 
 **INITIAL SKETCH OF TOP-LEVEL ARCHITECTURE**
 
-![Initial Sketch of Top-Level Architecture](restaurant-waiting-time-1.png)
-<!-- podman run -i --rm -v $PWD:/w -w /w ghcr.io/plantuml/plantuml:latest -tpng -pipe < system-design/restaurant-waiting-time-1.plantuml > system-design/restaurant-waiting-time-1.png -->
+![Initial Sketch of Top-Level Architecture](01-initial-sketch.svg)
 
 But this leaves some questions to be answered...
 
@@ -45,8 +44,7 @@ We provide an API for the restaurants and enrolled restaurants will provide the 
 
 **INITIAL SKETCH OF TOP-LEVEL ARCHITECTURE**
 
-![Initial Sketch with Restaurant Interface](restaurant-waiting-time-2.png)
-<!-- podman run -i --rm -v $PWD:/w -w /w ghcr.io/plantuml/plantuml:latest -tpng -pipe < system-design/restaurant-waiting-time-2.plantuml > system-design/restaurant-waiting-time-2.png -->
+![Initial Sketch with Restaurant Interface](02-initial-sketch-restaurants.svg)
 
 It would be extended with an interface towards the restaurants...
 
@@ -85,8 +83,7 @@ Automate data collection and prepopulate database with estimates
 
 **REVISED ARCHITECTURE**
 
-![Revised Architecture: Automated Data Collection](restaurant-waiting-time-3.png)
-<!-- podman run -i --rm -v $PWD:/w -w /w ghcr.io/plantuml/plantuml:latest -tpng -pipe < system-design/restaurant-waiting-time-3.plantuml > system-design/restaurant-waiting-time-3.png -->
+![Revised Architecture: Automated Data Collection](03-revised-automated.svg)
 
 ---
 
@@ -102,8 +99,7 @@ Throttle most frequent third-party API requests, cache replies, shard database
 
 **REVISED ARCHITECTURE**
 
-![Revised Architecture: Offline Capacity Estimation](restaurant-waiting-time-4.png)
-<!-- podman run -i --rm -v $PWD:/w -w /w ghcr.io/plantuml/plantuml:latest -tpng -pipe < system-design/restaurant-waiting-time-4.plantuml > system-design/restaurant-waiting-time-4.png -->
+![Revised Architecture: Offline Capacity Estimation](04-revised-offline-capacity.svg)
 
 Enqueue requests for estimating capacity for newly added restaurants (and process them offline)
 
@@ -111,8 +107,7 @@ Enqueue requests for estimating capacity for newly added restaurants (and proces
 
 **REVISED ARCHITECTURE**
 
-![Revised Architecture: Persistent Cache](restaurant-waiting-time-5.png)
-<!-- podman run -i --rm -v $PWD:/w -w /w ghcr.io/plantuml/plantuml:latest -tpng -pipe < system-design/restaurant-waiting-time-5.plantuml > system-design/restaurant-waiting-time-5.png -->
+![Revised Architecture: Persistent Cache](05-revised-persistent-cache.svg)
 
 Persistently cache the static results of third-party APIs, store the calculated estimates
 
@@ -120,8 +115,7 @@ Persistently cache the static results of third-party APIs, store the calculated 
 
 **REVISED ARCHITECTURE**
 
-![Revised Architecture: Sharded NoSQL Database](restaurant-waiting-time-6.png)
-<!-- podman run -i --rm -v $PWD:/w -w /w ghcr.io/plantuml/plantuml:latest -tpng -pipe < system-design/restaurant-waiting-time-6.plantuml > system-design/restaurant-waiting-time-6.png -->
+![Revised Architecture: Sharded NoSQL Database](06-revised-nosql.svg)
 
 Use a highly scalable, sharded NoSQL database
 
@@ -139,8 +133,7 @@ The key would be based on geographical location, cryptographically hashed to spr
 
 **REVISED ARCHITECTURE**
 
-![Revised Architecture: Geographical Key](restaurant-waiting-time-7.png)
-<!-- podman run -i --rm -v $PWD:/w -w /w ghcr.io/plantuml/plantuml:latest -tpng -pipe < system-design/restaurant-waiting-time-7.plantuml > system-design/restaurant-waiting-time-7.png -->
+![Revised Architecture: Geographical Key](07-revised-geo-key.svg)
 
 Concatenated latitude and longitude as key, cryptographically hashed to prevent lopsided shards
 
@@ -158,8 +151,7 @@ Use a quadtree (superimposed over a world map) as an index to facilitate searchi
 
 **REVISED ARCHITECTURE**
 
-![Revised Architecture: Quadtree Index](restaurant-waiting-time-8.png)
-<!-- podman run -i --rm -v $PWD:/w -w /w ghcr.io/plantuml/plantuml:latest -tpng -pipe < system-design/restaurant-waiting-time-8.plantuml > system-design/restaurant-waiting-time-8.png -->
+![Revised Architecture: Quadtree Index](08-revised-quadtree.svg)
 
 Adjacent to the database, there would be a quadtree-based index
 
@@ -210,8 +202,7 @@ What about the security?
 
 **REVISED ARCHITECTURE**
 
-![Revised Architecture: Security](restaurant-waiting-time-9.png)
-<!-- podman run -i --rm -v $PWD:/w -w /w ghcr.io/plantuml/plantuml:latest -tpng -pipe < system-design/restaurant-waiting-time-9.plantuml > system-design/restaurant-waiting-time-9.png -->
+![Revised Architecture: Security](09-revised-security.svg)
 
 ---
 
