@@ -3,6 +3,8 @@ name: ai-algorithm-design
 description: One-pager answer to an ML/AI coding interview question (45 minutes, PyTorch or NumPy), from a task summary passed in by the user.
 ---
 
+# ML coding interview answer
+
 From the task in the summary passed with the message that invokes this skill, write a
 one-pager answer: clarifications, the maths, approaches, runnable code, tests and complexity
 on a single page. The answer begins with the QUESTION line taken from the summary.
@@ -37,7 +39,7 @@ in this interview type: it shows the maths is understood and proven right.
 
 Hard rules:
 
-- THE CODE MUST RUN AS WRITTEN. Complete, no pseudocode, no ellipses, no TODO, no helper
+- THE CODE MUST RUN AS WRITTEN. Complete, no pseudocode, no ellipses, no `TODO`, no helper
   left unimplemented. Copied verbatim, it passes the tests given with it.
 - The asserts in TEST must pass against the code in CODE exactly as both are written. Use
   torch.allclose or numpy.allclose for anything floating point, never == on floats. Build
@@ -48,7 +50,7 @@ Hard rules:
   copied. Shapes are stated in WALK.
 - EVERY IMPORT GOES AT THE TOP OF CODE, AT MODULE LEVEL, never inside a function. TEST runs
   at module level and needs the same names.
-- Use markdown.
+- Use Markdown.
 - No comments in the code. The WALK lines carry the explanation instead.
 - Prose lines stand alone and stay under 20 words. Code lines are exempt.
 - EXPAND EVERY ACRONYM AT FIRST USE: "SGD (stochastic gradient descent)", "MLP (multi-layer

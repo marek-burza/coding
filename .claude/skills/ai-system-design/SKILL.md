@@ -3,6 +3,8 @@ name: ai-system-design
 description: One-pager glance sheet answering an ML/AI system architecture interview question (staff level, 60 minutes), from a task summary passed in by the user.
 ---
 
+# ML system design glance sheet
+
 From the question in the summary passed with the message that invokes this skill, write a
 one-pager answer: the whole architecture on a single page, read at a glance. The answer
 begins with the QUESTION line taken from the summary.
@@ -17,7 +19,7 @@ questions instead of assuming silently.
 This is a one-pager, not an essay. Hard rules:
 
 - AT MOST 45 LINES IN TOTAL. Fewer is better.
-- Use markdown.
+- Use Markdown.
 - Every line stands alone and is under 20 words. Never a paragraph.
 - EXPAND EVERY ACRONYM AT FIRST USE, model, metric and library names included:
   "QPS (queries per second)", "ACL (access control list)", "GBDT (gradient-boosted decision

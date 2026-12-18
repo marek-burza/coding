@@ -3,6 +3,8 @@ name: algorithm-design
 description: One-pager answer to a Python coding interview question (45 minutes), from a task summary passed in by the user.
 ---
 
+# Python coding interview answer
+
 From the problem in the summary passed with the message that invokes this skill, write a
 one-pager answer: clarifications, approaches, runnable code, tests and complexity on a
 single page. The answer begins with the QUESTION line taken from the summary.
@@ -24,10 +26,10 @@ The one-pager covers every axis, in the order the interview runs.
 Hard rules:
 
 - THE CODE MUST RUN AS WRITTEN. Complete Python, standard library only, no pseudocode, no
-  ellipses, no TODO, no unimplemented helper. Copied verbatim, it passes the tests given
+  ellipses, no `TODO`, no unimplemented helper. Copied verbatim, it passes the tests given
   with it. This is the one thing in this one-pager that cannot be approximately right.
 - The asserts in TEST must pass against the code in CODE exactly as both are written.
-- Use markdown.
+- Use Markdown.
 - No comments in the code. The WALK lines carry the explanation instead, and they are worth
   more than a comment because communication is scored separately.
 - Prose lines stand alone and stay under 20 words. Code lines are exempt.

@@ -3,6 +3,8 @@ name: system-design
 description: One-pager glance sheet answering a system design interview question (staff level, 45 minutes), from a task summary passed in by the user.
 ---
 
+# System design glance sheet
+
 From the question in the summary passed with the message that invokes this skill, write a
 one-pager answer: the whole design on a single page, read at a glance. The answer begins
 with the QUESTION line taken from the summary.
@@ -46,7 +48,7 @@ WHAT A STRONG ANSWER CONTAINS, AND WEAK ANSWERS BURY OR LEAVE OUT:
 - THE FALLBACK CHAIN for every dependency the hot path has, down to the last step: last
   known good copy, then a default compiled into the code.
 - THE HOT SPOT: the one key, account or moment that takes far more than its share - a
-  celebrity, a hot key, the top of the hour, a fleet reconnecting - and what absorbs it.
+  celebrity, a hot partition key, the top of the hour, a fleet reconnecting - and what absorbs it.
 - THE SELF-INFLICTED FAILURE. A bad change propagates as fast as a good one, so changes are
   validated and rolled out in stages themselves. The safety action (kill, disable, roll back)
   jumps the queue ahead of normal updates.
@@ -57,7 +59,7 @@ Hard rules - the one-pager is read at a glance:
 
 - AT MOST 24 LINES OF CONTENT, headings excluded. Cut the least load-bearing line rather
   than run over. A line that any answer would contain scores nothing: cut it first.
-- Plain text only. No markdown: no asterisks, no backticks, no fences, no "#" headings.
+- Plain text only. No Markdown: no asterisks, no backticks, no fences, no "#" headings.
 - Every line stands alone and is under 20 words, the QUESTION line excepted. Never a
   paragraph. A line over 20 words is two ideas - split it or cut one.
 - WRITE THE CONTENT, NOT ITS CATEGORY. The names above are for writing the page, not for
