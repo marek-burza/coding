@@ -4,33 +4,33 @@ import "testing"
 
 var network = Network{
 	map[string][]string{
-		"Jack":  []string{"Jane", "John"},
-		"John":  []string{"Alice", "Jack", "Jane"},
-		"Alice": []string{"Bob"},
-		"Bob":   []string{"Alice", "Jane"},
-		"Jane":  []string{"Jack", "John"},
-		"Loner": []string{},
+		"Jack":  {"Jane", "John"},
+		"John":  {"Alice", "Jack", "Jane"},
+		"Alice": {"Bob"},
+		"Bob":   {"Alice", "Jane"},
+		"Jane":  {"Jack", "John"},
+		"Loner": {},
 	},
 	map[string][]string{
-		"Jack":  []string{"Science 1"},
-		"John":  []string{"Science 1", "Arts"},
-		"Alice": []string{"Science 1", "Science 2", "Arts"},
-		"Bob":   []string{"Arts", "Sports"},
-		"Jane":  []string{"Science 1", "Science 2", "Arts", "Sports"},
-		"Loner": []string{"Philosophy"},
+		"Jack":  {"Science 1"},
+		"John":  {"Science 1", "Arts"},
+		"Alice": {"Science 1", "Science 2", "Arts"},
+		"Bob":   {"Arts", "Sports"},
+		"Jane":  {"Science 1", "Science 2", "Arts", "Sports"},
+		"Loner": {"Philosophy"},
 	},
 }
 
 var other = Network{
 	map[string][]string{
-		"Student1": []string{"Student2", "Student3"},
-		"Student2": []string{"Student1", "Student3"},
-		"Student3": []string{"Student1", "Student2"},
+		"Student1": {"Student2", "Student3"},
+		"Student2": {"Student1", "Student3"},
+		"Student3": {"Student1", "Student2"},
 	},
 	map[string][]string{
-		"Student1": []string{"Course1"},
-		"Student2": []string{"Course2"},
-		"Student3": []string{"Course3"},
+		"Student1": {"Course1"},
+		"Student2": {"Course2"},
+		"Student3": {"Course3"},
 	},
 }
 

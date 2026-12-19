@@ -26,7 +26,7 @@ func TestResultPresent(t *testing.T) {
 
 func TestResultJustLocker(t *testing.T) {
 	var lockers = []Coordinates{
-		Coordinates{x: 0, y: 0},
+		{x: 0, y: 0},
 	}
 	result := LockerDistances(1, 1, lockers)
 	if result == nil {
@@ -61,7 +61,7 @@ func generic(t *testing.T, result [][]uint64, expected [][]uint64) {
 
 func TestExample1(t *testing.T) {
 	var lockers = []Coordinates{
-		Coordinates{x: 0, y: 0},
+		{x: 0, y: 0},
 	}
 	result := LockerDistances(3, 5, lockers)
 	expected := [][]uint64{
@@ -74,8 +74,8 @@ func TestExample1(t *testing.T) {
 
 func TestExample2(t *testing.T) {
 	var lockers = []Coordinates{
-		Coordinates{x: 1, y: 2},
-		Coordinates{x: 3, y: 6},
+		{x: 1, y: 2},
+		{x: 3, y: 6},
 	}
 	result := LockerDistances(5, 7, lockers)
 	expected := [][]uint64{

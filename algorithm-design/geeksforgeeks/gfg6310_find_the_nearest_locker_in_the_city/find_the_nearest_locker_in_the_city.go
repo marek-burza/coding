@@ -11,7 +11,7 @@ type Coordinates struct {
 }
 
 var directions = [...]Coordinates{
-	Coordinates{0, 1}, Coordinates{0, -1}, Coordinates{1, 0}, Coordinates{-1, 0},
+	{0, 1}, {0, -1}, {1, 0}, {-1, 0},
 }
 
 func initCity(sizex int, sizey int) [][]uint64 {
