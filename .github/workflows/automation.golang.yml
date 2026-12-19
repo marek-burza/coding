@@ -20,6 +20,16 @@ jobs:
         uses: actions/setup-go@v7.1.0
         with:
           go-version: "1.27.x"
+          cache: false
+      - name: Caching
+        uses: actions/cache@v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build/
+            ~/.cache/golangci-lint/
+            ~/go/pkg/mod/
+          key: go-${{ runner.os }}-${{ github.sha }}
+          restore-keys: go-${{ runner.os }}-
       - name: Linting
         run: |
           /bin/sh .github/workflows/golang.linter.sh

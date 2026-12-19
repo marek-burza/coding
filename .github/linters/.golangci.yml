@@ -6,3 +6,6 @@ linters:
   enable-all: true
 issues:
   exclude-use-default: false
+formatters:
+  enable:
+    - gofmt
